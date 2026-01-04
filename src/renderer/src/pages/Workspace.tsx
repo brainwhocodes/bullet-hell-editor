@@ -3,6 +3,7 @@ import { useProject, EditorType } from '../context/ProjectContext';
 import { Sidebar } from '../components/Sidebar';
 import { EditorTabs, type EditorTab } from '../components/EditorTabs';
 import { PropertiesPanel, type PropertyGroup } from '../components/PropertiesPanel';
+import { UndoRedoButtons } from '../components/UndoRedoButtons';
 import { AssetManager } from './AssetManager';
 
 export interface ProjectData {
@@ -130,6 +131,27 @@ export function Workspace({ children }: WorkspaceProps) {
   });
   const [propertyGroups] = useState<PropertyGroup[]>(samplePropertyGroups);
 
+  // Command history state for undo/redo
+  // TODO: Replace with actual command history context integration
+  const [canUndo, _setCanUndo] = useState(false);
+  const [canRedo, _setCanRedo] = useState(false);
+
+  // Expose setters for future command history integration
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const setCanUndo = _setCanUndo;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const setCanRedo = _setCanRedo;
+
+  const handleUndo = () => {
+    // TODO: Connect to command history context when available
+    console.log('Undo action triggered');
+  };
+
+  const handleRedo = () => {
+    // TODO: Connect to command history context when available
+    console.log('Redo action triggered');
+  };
+
   const handleNavItemClick = (itemId: string, editorType?: EditorType) => {
     setActiveNavItem(itemId);
     setActiveEditorType(editorType ?? null);
@@ -215,6 +237,12 @@ export function Workspace({ children }: WorkspaceProps) {
             <span>{activeNavItem}</span>
           </div>
           <div style={styles.statusRight}>
+            <UndoRedoButtons
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              canUndo={canUndo}
+              canRedo={canRedo}
+            />
             <span>Ready</span>
           </div>
         </div>

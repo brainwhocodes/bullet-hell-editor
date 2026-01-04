@@ -59,4 +59,36 @@ test.describe('Workspace', () => {
     const appRoot = page.getByTestId('app-root')
     await expect(appRoot).toBeVisible()
   })
+
+  test('workspace shows undo and redo buttons', async () => {
+    // Add a mock project to localStorage
+    await page.evaluate(() => {
+      const mockProject = {
+        id: 'test-project-undoredo',
+        name: 'Test Project Undo Redo',
+        path: '/tmp/bullet-editor-test-project',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+      }
+      localStorage.setItem('bullet-editor-projects', JSON.stringify([mockProject]))
+    })
+
+    await page.reload()
+    await page.waitForLoadState('domcontentloaded')
+
+    // Click on the project to open workspace
+    const projectItem = page.getByTestId('project-item-test-project-undoredo')
+    await expect(projectItem).toBeVisible()
+    await projectItem.click()
+
+    // Wait for workspace
+    await page.waitForSelector('[data-testid="workspace"]', { timeout: 10000 })
+
+    // Check for undo/redo buttons
+    const undoButton = page.getByTestId('undo-button')
+    await expect(undoButton).toBeVisible()
+
+    const redoButton = page.getByTestId('redo-button')
+    await expect(redoButton).toBeVisible()
+  })
 })
