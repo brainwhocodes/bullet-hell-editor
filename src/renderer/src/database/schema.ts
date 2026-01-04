@@ -181,6 +181,74 @@ export interface AssetTable {
 }
 
 /**
+ * Pattern table schema.
+ *
+ * Represents a bullet pattern definition belonging to a project.
+ * Patterns are linked to projects via project_id foreign key.
+ *
+ * SQLite column types:
+ * - id: TEXT (Primary Key)
+ * - project_id: TEXT (Foreign Key -> projects.id)
+ * - name: TEXT
+ * - data: TEXT (JSON pattern definition)
+ * - created_at: INTEGER (Unix timestamp)
+ * - updated_at: INTEGER (Unix timestamp)
+ *
+ * @example
+ * ```typescript
+ * // Inserting a new pattern
+ * await db.insertInto('patterns')
+ *   .values({
+ *     id: 'uuid-here',
+ *     project_id: 'project-uuid',
+ *     name: 'spiral_attack',
+ *     data: JSON.stringify({ type: 'spiral', speed: 5, count: 12 }),
+ *     created_at: Date.now(),
+ *     updated_at: Date.now(),
+ *   })
+ *   .execute();
+ * ```
+ */
+export interface PatternTable {
+  /**
+   * Unique identifier for the pattern.
+   * TEXT type in SQLite, typically a UUID.
+   */
+  id: string;
+
+  /**
+   * Reference to the project this pattern belongs to.
+   * TEXT type in SQLite, foreign key to projects.id.
+   */
+  project_id: string;
+
+  /**
+   * Human-readable name of the pattern.
+   * TEXT type in SQLite.
+   */
+  name: string;
+
+  /**
+   * JSON pattern definition.
+   * TEXT type in SQLite.
+   * Store as JSON.stringify() and parse with JSON.parse().
+   */
+  data: string;
+
+  /**
+   * Unix timestamp when the pattern was created.
+   * INTEGER type in SQLite.
+   */
+  created_at: number;
+
+  /**
+   * Unix timestamp when the pattern was last updated.
+   * INTEGER type in SQLite.
+   */
+  updated_at: number;
+}
+
+/**
  * Main database interface for Kysely.
  *
  * Maps table names to their corresponding TypeScript interfaces.
@@ -214,4 +282,9 @@ export interface Database {
    * The assets table containing all project assets (sprites, audio, shaders).
    */
   assets: AssetTable;
+
+  /**
+   * The patterns table containing all bullet pattern definitions.
+   */
+  patterns: PatternTable;
 }

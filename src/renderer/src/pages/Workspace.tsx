@@ -6,6 +6,7 @@ import { PropertiesPanel, type PropertyGroup } from '../components/PropertiesPan
 import { UndoRedoButtons } from '../components/UndoRedoButtons';
 import { AutosaveIndicator } from '../components/AutosaveIndicator';
 import { AssetManager } from './AssetManager';
+import { PatternEditor } from './PatternEditor';
 
 export interface ProjectData {
   id: string;
@@ -166,6 +167,10 @@ export function Workspace({ children }: WorkspaceProps) {
   const renderEditorContent = () => {
     if (activeEditorType === EditorType.Asset) {
       return <AssetManager />;
+    }
+
+    if (activeEditorType === EditorType.Pattern) {
+      return <PatternEditor />;
     }
 
     if (children) {

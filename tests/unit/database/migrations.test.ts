@@ -188,11 +188,11 @@ describe('Database Migrations', () => {
   })
 
   describe('Migration count and completeness', () => {
-    it('should have exactly 2 migrations currently', () => {
+    it('should have exactly 3 migrations currently', () => {
       const migrations = getMigrations()
       const count = Object.keys(migrations).length
 
-      expect(count).toBe(2)
+      expect(count).toBe(3)
     })
 
     it('should have no gaps in migration numbers', () => {

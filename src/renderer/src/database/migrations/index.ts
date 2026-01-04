@@ -2,6 +2,7 @@ import type { Migration } from 'kysely'
 
 import { migration001Initial } from './001_initial'
 import { migration002Assets } from './002_assets'
+import { migration003Patterns } from './003_patterns'
 
 /**
  * All migrations in order of execution.
@@ -10,6 +11,7 @@ import { migration002Assets } from './002_assets'
 const migrations: Record<string, Migration> = {
   '001_initial': migration001Initial,
   '002_assets': migration002Assets,
+  '003_patterns': migration003Patterns,
 }
 
 /**
@@ -20,4 +22,4 @@ export function getMigrations(): Record<string, Migration> {
   return migrations
 }
 
-export { migration001Initial, migration002Assets }
+export { migration001Initial, migration002Assets, migration003Patterns }
