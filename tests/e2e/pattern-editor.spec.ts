@@ -356,4 +356,167 @@ test.describe('Pattern Editor', () => {
     const finalSpeedInput = page.getByTestId('motion-final-speed')
     await expect(finalSpeedInput).toBeVisible({ timeout: 5000 })
   })
+
+  test('symmetry tab is visible when emitter is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Check for symmetry tab
+    const symmetryTab = page.getByTestId('symmetry-tab')
+    await expect(symmetryTab).toBeVisible({ timeout: 5000 })
+  })
+
+  test('can switch to symmetry tab and see symmetry config panel', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click symmetry tab
+    const symmetryTab = page.getByTestId('symmetry-tab')
+    await symmetryTab.click()
+    await page.waitForTimeout(300)
+
+    // Check for symmetry config panel
+    const symmetryConfigPanel = page.getByTestId('symmetry-config-panel')
+    await expect(symmetryConfigPanel).toBeVisible({ timeout: 5000 })
+  })
+
+  test('symmetry config panel shows symmetry type select', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click symmetry tab
+    const symmetryTab = page.getByTestId('symmetry-tab')
+    await symmetryTab.click()
+    await page.waitForTimeout(300)
+
+    // Check for symmetry type select
+    const symmetryTypeSelect = page.getByTestId('symmetry-type-select')
+    await expect(symmetryTypeSelect).toBeVisible({ timeout: 5000 })
+  })
+
+  test('symmetry rotational config shows when rotational type is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click symmetry tab
+    const symmetryTab = page.getByTestId('symmetry-tab')
+    await symmetryTab.click()
+    await page.waitForTimeout(300)
+
+    // Click on the symmetry type select to open dropdown
+    const symmetryTypeSelect = page.getByTestId('symmetry-type-select')
+    await symmetryTypeSelect.click()
+    await page.waitForTimeout(200)
+
+    // Select rotational option
+    const rotationalOption = page.getByTestId('symmetry-type-option-rotational')
+    await rotationalOption.click()
+    await page.waitForTimeout(300)
+
+    // Check for rotational config panel
+    const rotationalConfig = page.getByTestId('symmetry-rotational-config')
+    await expect(rotationalConfig).toBeVisible({ timeout: 5000 })
+  })
+
+  test('symmetry mirror config shows when mirror type is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click symmetry tab
+    const symmetryTab = page.getByTestId('symmetry-tab')
+    await symmetryTab.click()
+    await page.waitForTimeout(300)
+
+    // Click on the symmetry type select to open dropdown
+    const symmetryTypeSelect = page.getByTestId('symmetry-type-select')
+    await symmetryTypeSelect.click()
+    await page.waitForTimeout(200)
+
+    // Select mirror option
+    const mirrorOption = page.getByTestId('symmetry-type-option-mirror')
+    await mirrorOption.click()
+    await page.waitForTimeout(300)
+
+    // Check for mirror config panel
+    const mirrorConfig = page.getByTestId('symmetry-mirror-config')
+    await expect(mirrorConfig).toBeVisible({ timeout: 5000 })
+  })
+
+  test('symmetry point config shows when point type is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click symmetry tab
+    const symmetryTab = page.getByTestId('symmetry-tab')
+    await symmetryTab.click()
+    await page.waitForTimeout(300)
+
+    // Click on the symmetry type select to open dropdown
+    const symmetryTypeSelect = page.getByTestId('symmetry-type-select')
+    await symmetryTypeSelect.click()
+    await page.waitForTimeout(200)
+
+    // Select point option
+    const pointOption = page.getByTestId('symmetry-type-option-point')
+    await pointOption.click()
+    await page.waitForTimeout(300)
+
+    // Check for point config panel
+    const pointConfig = page.getByTestId('symmetry-point-config')
+    await expect(pointConfig).toBeVisible({ timeout: 5000 })
+  })
 })

@@ -3,9 +3,12 @@ import { PatternList, type Pattern } from '../components/PatternList';
 import { PatternCanvas } from '../components/PatternCanvas';
 import { EmitterConfigPanel } from '../components/EmitterConfigPanel';
 import { MotionConfigPanel } from '../components/motion/MotionConfigPanel';
+import { SymmetryConfigPanel } from '../components/symmetry';
 import type { EmitterConfig, PatternData } from '../services/PatternService';
 import type { MotionConfig } from '../types/motion';
 import { createDefaultMotionConfig } from '../types/motion';
+import type { SymmetryConfig } from '../types/symmetry';
+import { createDefaultSymmetryConfig } from '../types/symmetry';
 
 // Extended pattern type with emitter data
 interface PatternWithData extends Pattern {
@@ -259,6 +262,7 @@ function createDefaultEmitter(): EmitterConfig {
     fireRate: 2,
     bulletSpeed: 200,
     motion: createDefaultMotionConfig(),
+    symmetry: createDefaultSymmetryConfig(),
   };
 }
 
@@ -278,7 +282,7 @@ const initialPatterns: PatternWithData[] = [
     name: 'Spiral Pattern',
     data: {
       emitters: [
-        { type: 'spiral', bulletCount: 12, spreadAngle: 360, fireRate: 5, bulletSpeed: 150, motion: createDefaultMotionConfig() },
+        { type: 'spiral', bulletCount: 12, spreadAngle: 360, fireRate: 5, bulletSpeed: 150, motion: createDefaultMotionConfig(), symmetry: createDefaultSymmetryConfig() },
       ],
       duration: 0,
       looping: true,
@@ -289,7 +293,7 @@ const initialPatterns: PatternWithData[] = [
     name: 'Circular Burst',
     data: {
       emitters: [
-        { type: 'radial', bulletCount: 16, spreadAngle: 360, fireRate: 2, bulletSpeed: 200, motion: createDefaultMotionConfig() },
+        { type: 'radial', bulletCount: 16, spreadAngle: 360, fireRate: 2, bulletSpeed: 200, motion: createDefaultMotionConfig(), symmetry: createDefaultSymmetryConfig() },
       ],
       duration: 0,
       looping: false,
@@ -300,7 +304,7 @@ const initialPatterns: PatternWithData[] = [
     name: 'Aimed Shot',
     data: {
       emitters: [
-        { type: 'aimed', bulletCount: 3, spreadAngle: 30, fireRate: 4, bulletSpeed: 300, motion: createDefaultMotionConfig() },
+        { type: 'aimed', bulletCount: 3, spreadAngle: 30, fireRate: 4, bulletSpeed: 300, motion: createDefaultMotionConfig(), symmetry: createDefaultSymmetryConfig() },
       ],
       duration: 0,
       looping: true,
@@ -318,8 +322,8 @@ export function PatternEditor() {
   const [hoveredEmitterIndex, setHoveredEmitterIndex] = useState<number | null>(null);
   const [isAddEmitterHovered, setIsAddEmitterHovered] = useState(false);
   const [hoveredDeleteIndex, setHoveredDeleteIndex] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<'emitter' | 'motion'>('emitter');
-  const [hoveredTab, setHoveredTab] = useState<'emitter' | 'motion' | null>(null);
+  const [activeTab, setActiveTab] = useState<'emitter' | 'motion' | 'symmetry'>('emitter');
+  const [hoveredTab, setHoveredTab] = useState<'emitter' | 'motion' | 'symmetry' | null>(null);
 
   const selectedPattern = patterns.find((p) => p.id === selectedPatternId) ?? null;
   const patternData = selectedPattern?.data ?? createDefaultPatternData();
@@ -468,6 +472,34 @@ export function PatternEditor() {
                 return {
                   ...emitter,
                   motion: { ...currentMotion, ...updates },
+                };
+              }),
+            },
+          };
+        })
+      );
+    },
+    [selectedPatternId, selectedEmitterIndex]
+  );
+
+  const handleSymmetryUpdate = useCallback(
+    (updates: Partial<SymmetryConfig>) => {
+      if (!selectedPatternId || selectedEmitterIndex === null) return;
+
+      setPatterns((prev) =>
+        prev.map((p) => {
+          if (p.id !== selectedPatternId) return p;
+          const currentData = p.data ?? createDefaultPatternData();
+          return {
+            ...p,
+            data: {
+              ...currentData,
+              emitters: currentData.emitters.map((emitter, i) => {
+                if (i !== selectedEmitterIndex) return emitter;
+                const currentSymmetry = emitter.symmetry ?? createDefaultSymmetryConfig();
+                return {
+                  ...emitter,
+                  symmetry: { ...currentSymmetry, ...updates },
                 };
               }),
             },
@@ -695,20 +727,42 @@ export function PatternEditor() {
                 >
                   Motion
                 </button>
+                <button
+                  type="button"
+                  data-testid="symmetry-tab"
+                  style={{
+                    ...styles.tab,
+                    ...(activeTab === 'symmetry' ? styles.tabActive : {}),
+                    ...(hoveredTab === 'symmetry' && activeTab !== 'symmetry' ? styles.tabHover : {}),
+                  }}
+                  onClick={() => setActiveTab('symmetry')}
+                  onMouseEnter={() => setHoveredTab('symmetry')}
+                  onMouseLeave={() => setHoveredTab(null)}
+                >
+                  Symmetry
+                </button>
               </div>
             )}
 
             <div style={styles.emitterConfigArea}>
-              {activeTab === 'emitter' ? (
+              {activeTab === 'emitter' && (
                 <EmitterConfigPanel
                   emitterConfig={selectedEmitter}
                   onConfigChange={handleEmitterUpdate}
                   disabled={!selectedEmitter}
                 />
-              ) : (
+              )}
+              {activeTab === 'motion' && (
                 <MotionConfigPanel
                   config={getMotionConfigForPanel()}
                   onConfigChange={handleMotionPanelUpdate}
+                  disabled={!selectedEmitter}
+                />
+              )}
+              {activeTab === 'symmetry' && (
+                <SymmetryConfigPanel
+                  config={selectedEmitter?.symmetry ?? null}
+                  onConfigChange={handleSymmetryUpdate}
                   disabled={!selectedEmitter}
                 />
               )}

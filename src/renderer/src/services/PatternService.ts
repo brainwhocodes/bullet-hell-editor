@@ -6,6 +6,8 @@
 
 import type { MotionConfig } from '../types/motion'
 import { createDefaultMotionConfig } from '../types/motion'
+import type { SymmetryConfig } from '../types/symmetry'
+import { createDefaultSymmetryConfig } from '../types/symmetry'
 
 /**
  * Emitter type for bullet patterns.
@@ -38,6 +40,8 @@ export interface EmitterConfig {
   aimAtPlayer: boolean
   /** Motion configuration for bullet movement behavior */
   motion: MotionConfig
+  /** Symmetry configuration for creating symmetric bullet patterns */
+  symmetry: SymmetryConfig
 }
 
 /**
@@ -63,6 +67,7 @@ export function createDefaultEmitterConfig(
     rotationSpeed: 0,
     aimAtPlayer: false,
     motion: createDefaultMotionConfig(),
+    symmetry: createDefaultSymmetryConfig(),
   }
 }
 
