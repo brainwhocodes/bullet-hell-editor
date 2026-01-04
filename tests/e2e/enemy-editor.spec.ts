@@ -191,4 +191,153 @@ test.describe('Enemy Editor', () => {
     const newCount = await page.locator('[data-testid^="enemy-item-"]').count()
     expect(newCount).toBe(initialCount - 1)
   })
+
+  // Hitbox Configuration Tests
+  test('should display hitbox config panel when clicking hitbox tab', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+
+    // Click hitbox tab
+    await page.click('[data-testid="hitbox-tab"]')
+
+    // Should show hitbox config panel
+    await expect(page.locator('[data-testid="hitbox-config-panel"]')).toBeVisible()
+  })
+
+  test('should display hitbox shape selector', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="hitbox-tab"]')
+
+    // Should show shape selector
+    const shapeSelect = page.locator('[data-testid="hitbox-shape-select"]')
+    await expect(shapeSelect).toBeVisible()
+    await expect(shapeSelect.locator('option')).toHaveCount(3)
+  })
+
+  test('should display hitbox radius input for circle shape', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="hitbox-tab"]')
+
+    // Should show radius input (circle is default)
+    await expect(page.locator('[data-testid="hitbox-radius-input"]')).toBeVisible()
+  })
+
+  test('should display hitbox offset inputs', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="hitbox-tab"]')
+
+    // Should show offset inputs
+    await expect(page.locator('[data-testid="hitbox-offset-x-input"]')).toBeVisible()
+    await expect(page.locator('[data-testid="hitbox-offset-y-input"]')).toBeVisible()
+  })
+
+  test('should display hitbox preview canvas', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="hitbox-tab"]')
+
+    // Should show preview canvas
+    await expect(page.locator('[data-testid="hitbox-preview-canvas"]')).toBeVisible()
+  })
+
+  test('should switch to rectangle inputs when shape is changed', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="hitbox-tab"]')
+
+    // Change shape to rectangle
+    await page.selectOption('[data-testid="hitbox-shape-select"]', 'rectangle')
+
+    // Should show width and height inputs
+    await expect(page.locator('[data-testid="hitbox-width-input"]')).toBeVisible()
+    await expect(page.locator('[data-testid="hitbox-height-input"]')).toBeVisible()
+  })
+
+  // Pattern Assignment Tests
+  test('should display pattern assignment panel when clicking patterns tab', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+
+    // Click patterns tab
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Should show pattern assignment panel
+    await expect(page.locator('[data-testid="pattern-assignment-panel"]')).toBeVisible()
+  })
+
+  test('should display add pattern button', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Should show add button
+    await expect(page.locator('[data-testid="add-pattern-assignment-button"]')).toBeVisible()
+  })
+
+  test('should add pattern assignment when clicking add button', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Click add button
+    await page.click('[data-testid="add-pattern-assignment-button"]')
+
+    // Should show pattern assignment card
+    await expect(page.locator('[data-testid="pattern-assignment-0"]')).toBeVisible()
+  })
+
+  test('should display pattern selector in assignment', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Add a pattern
+    await page.click('[data-testid="add-pattern-assignment-button"]')
+
+    // Should show pattern selector
+    await expect(page.locator('[data-testid="pattern-select-0"]')).toBeVisible()
+  })
+
+  test('should display trigger selector in assignment', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Add a pattern
+    await page.click('[data-testid="add-pattern-assignment-button"]')
+
+    // Should show trigger selector
+    await expect(page.locator('[data-testid="trigger-select-0"]')).toBeVisible()
+  })
+
+  test('should display loop checkbox in assignment', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Add a pattern
+    await page.click('[data-testid="add-pattern-assignment-button"]')
+
+    // Should show loop checkbox
+    await expect(page.locator('[data-testid="loop-checkbox-0"]')).toBeVisible()
+  })
+
+  test('should delete pattern assignment when clicking delete', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="patterns-tab"]')
+
+    // Add a pattern
+    await page.click('[data-testid="add-pattern-assignment-button"]')
+    await expect(page.locator('[data-testid="pattern-assignment-0"]')).toBeVisible()
+
+    // Delete the pattern
+    await page.click('[data-testid="delete-pattern-assignment-0"]')
+
+    // Should no longer show pattern assignment
+    await expect(page.locator('[data-testid="pattern-assignment-0"]')).not.toBeVisible()
+  })
 })

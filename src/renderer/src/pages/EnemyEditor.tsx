@@ -2,7 +2,9 @@ import { useState, useCallback, type CSSProperties } from 'react'
 import { EnemyList, type EnemyListItem } from '../components/EnemyList'
 import { EnemyPreview } from '../components/EnemyPreview'
 import { EnemyConfigPanel } from '../components/EnemyConfigPanel'
-import type { EnemyConfig } from '../types/enemy'
+import { HitboxConfigPanel } from '../components/HitboxConfigPanel'
+import { PatternAssignmentPanel } from '../components/PatternAssignmentPanel'
+import type { EnemyConfig, HitboxConfig, PatternAssignment } from '../types/enemy'
 import { createDefaultEnemyConfig } from '../types/enemy'
 
 // Extended enemy type with full config
@@ -162,6 +164,13 @@ function generateId(): string {
   return `enemy-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 }
 
+// Sample available patterns for pattern assignment
+const availablePatterns = [
+  { id: 'spiral-1', name: 'Spiral Pattern' },
+  { id: 'circular-1', name: 'Circular Burst' },
+  { id: 'aimed-1', name: 'Aimed Shot' },
+]
+
 // Initial sample enemies
 const initialEnemies: EnemyWithConfig[] = [
   {
@@ -295,6 +304,46 @@ export function EnemyEditor() {
     [selectedEnemyId]
   )
 
+  const handleHitboxUpdate = useCallback(
+    (updates: Partial<HitboxConfig>) => {
+      if (!selectedEnemyId) return
+
+      setEnemies((prev) =>
+        prev.map((e) => {
+          if (e.id !== selectedEnemyId) return e
+          return {
+            ...e,
+            config: {
+              ...e.config,
+              hitbox: { ...e.config.hitbox, ...updates },
+            },
+          }
+        })
+      )
+    },
+    [selectedEnemyId]
+  )
+
+  const handlePatternsUpdate = useCallback(
+    (patterns: PatternAssignment[]) => {
+      if (!selectedEnemyId) return
+
+      setEnemies((prev) =>
+        prev.map((e) => {
+          if (e.id !== selectedEnemyId) return e
+          return {
+            ...e,
+            config: {
+              ...e.config,
+              patterns,
+            },
+          }
+        })
+      )
+    },
+    [selectedEnemyId]
+  )
+
   return (
     <div data-testid="enemy-editor" style={styles.container}>
       <div style={styles.leftPanel}>
@@ -405,14 +454,19 @@ export function EnemyEditor() {
                 />
               )}
               {activeTab === 'hitbox' && (
-                <div style={{ padding: '16px', color: colors.overlay, fontSize: '13px' }}>
-                  Hitbox configuration coming in Commit 4.2
-                </div>
+                <HitboxConfigPanel
+                  config={selectedEnemy.config.hitbox}
+                  onConfigChange={handleHitboxUpdate}
+                  disabled={!selectedEnemy}
+                />
               )}
               {activeTab === 'patterns' && (
-                <div style={{ padding: '16px', color: colors.overlay, fontSize: '13px' }}>
-                  Pattern assignment coming in Commit 4.2
-                </div>
+                <PatternAssignmentPanel
+                  patterns={selectedEnemy.config.patterns}
+                  availablePatterns={availablePatterns}
+                  onPatternsChange={handlePatternsUpdate}
+                  disabled={!selectedEnemy}
+                />
               )}
             </div>
           </>
