@@ -4,6 +4,9 @@
  * @module services/PatternService
  */
 
+import type { MotionConfig } from '../types/motion'
+import { createDefaultMotionConfig } from '../types/motion'
+
 /**
  * Emitter type for bullet patterns.
  */
@@ -33,6 +36,34 @@ export interface EmitterConfig {
   rotationSpeed: number
   /** Whether to aim at player (for aimed type) */
   aimAtPlayer: boolean
+  /** Motion configuration for bullet movement behavior */
+  motion: MotionConfig
+}
+
+/**
+ * Creates a default EmitterConfig with sensible initial values.
+ *
+ * @param id - Unique identifier for the emitter
+ * @param type - The type of emitter pattern (default: 'radial')
+ * @returns A new EmitterConfig with default values
+ */
+export function createDefaultEmitterConfig(
+  id: string,
+  type: EmitterType = 'radial'
+): EmitterConfig {
+  return {
+    id,
+    type,
+    bulletCount: 8,
+    spreadAngle: 360,
+    fireRate: 1,
+    bulletSpeed: 100,
+    startAngle: 0,
+    endAngle: 360,
+    rotationSpeed: 0,
+    aimAtPlayer: false,
+    motion: createDefaultMotionConfig(),
+  }
 }
 
 /**

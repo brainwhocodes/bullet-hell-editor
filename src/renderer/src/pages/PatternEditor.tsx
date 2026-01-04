@@ -2,7 +2,10 @@ import { useState, useCallback, type CSSProperties } from 'react';
 import { PatternList, type Pattern } from '../components/PatternList';
 import { PatternCanvas } from '../components/PatternCanvas';
 import { EmitterConfigPanel } from '../components/EmitterConfigPanel';
+import { MotionConfigPanel } from '../components/motion/MotionConfigPanel';
 import type { EmitterConfig, PatternData } from '../services/PatternService';
+import type { MotionConfig } from '../types/motion';
+import { createDefaultMotionConfig } from '../types/motion';
 
 // Extended pattern type with emitter data
 interface PatternWithData extends Pattern {
@@ -185,6 +188,32 @@ const styles: Record<string, CSSProperties> = {
     flex: 1,
     overflowY: 'auto',
   },
+  tabContainer: {
+    display: 'flex',
+    borderBottom: '1px solid #313244',
+    backgroundColor: '#1e1e2e',
+  },
+  tab: {
+    flex: 1,
+    padding: '10px 16px',
+    border: 'none',
+    backgroundColor: 'transparent',
+    color: '#6c7086',
+    fontSize: '12px',
+    fontWeight: 500,
+    cursor: 'pointer',
+    transition: 'all 0.15s ease',
+    borderBottom: '2px solid transparent',
+  },
+  tabActive: {
+    color: '#cdd6f4',
+    borderBottomColor: '#89b4fa',
+    backgroundColor: '#181825',
+  },
+  tabHover: {
+    color: '#a6adc8',
+    backgroundColor: '#252536',
+  },
   emptyEmitterList: {
     padding: '16px',
     textAlign: 'center',
@@ -229,6 +258,7 @@ function createDefaultEmitter(): EmitterConfig {
     spreadAngle: 360,
     fireRate: 2,
     bulletSpeed: 200,
+    motion: createDefaultMotionConfig(),
   };
 }
 
@@ -248,7 +278,7 @@ const initialPatterns: PatternWithData[] = [
     name: 'Spiral Pattern',
     data: {
       emitters: [
-        { type: 'spiral', bulletCount: 12, spreadAngle: 360, fireRate: 5, bulletSpeed: 150 },
+        { type: 'spiral', bulletCount: 12, spreadAngle: 360, fireRate: 5, bulletSpeed: 150, motion: createDefaultMotionConfig() },
       ],
       duration: 0,
       looping: true,
@@ -259,7 +289,7 @@ const initialPatterns: PatternWithData[] = [
     name: 'Circular Burst',
     data: {
       emitters: [
-        { type: 'radial', bulletCount: 16, spreadAngle: 360, fireRate: 2, bulletSpeed: 200 },
+        { type: 'radial', bulletCount: 16, spreadAngle: 360, fireRate: 2, bulletSpeed: 200, motion: createDefaultMotionConfig() },
       ],
       duration: 0,
       looping: false,
@@ -270,7 +300,7 @@ const initialPatterns: PatternWithData[] = [
     name: 'Aimed Shot',
     data: {
       emitters: [
-        { type: 'aimed', bulletCount: 3, spreadAngle: 30, fireRate: 4, bulletSpeed: 300 },
+        { type: 'aimed', bulletCount: 3, spreadAngle: 30, fireRate: 4, bulletSpeed: 300, motion: createDefaultMotionConfig() },
       ],
       duration: 0,
       looping: true,
@@ -288,6 +318,8 @@ export function PatternEditor() {
   const [hoveredEmitterIndex, setHoveredEmitterIndex] = useState<number | null>(null);
   const [isAddEmitterHovered, setIsAddEmitterHovered] = useState(false);
   const [hoveredDeleteIndex, setHoveredDeleteIndex] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<'emitter' | 'motion'>('emitter');
+  const [hoveredTab, setHoveredTab] = useState<'emitter' | 'motion' | null>(null);
 
   const selectedPattern = patterns.find((p) => p.id === selectedPatternId) ?? null;
   const patternData = selectedPattern?.data ?? createDefaultPatternData();
@@ -416,6 +448,86 @@ export function PatternEditor() {
       );
     },
     [selectedPatternId, selectedEmitterIndex]
+  );
+
+  const handleMotionUpdate = useCallback(
+    (updates: Partial<MotionConfig>) => {
+      if (!selectedPatternId || selectedEmitterIndex === null) return;
+
+      setPatterns((prev) =>
+        prev.map((p) => {
+          if (p.id !== selectedPatternId) return p;
+          const currentData = p.data ?? createDefaultPatternData();
+          return {
+            ...p,
+            data: {
+              ...currentData,
+              emitters: currentData.emitters.map((emitter, i) => {
+                if (i !== selectedEmitterIndex) return emitter;
+                const currentMotion = emitter.motion ?? createDefaultMotionConfig();
+                return {
+                  ...emitter,
+                  motion: { ...currentMotion, ...updates },
+                };
+              }),
+            },
+          };
+        })
+      );
+    },
+    [selectedPatternId, selectedEmitterIndex]
+  );
+
+  // Convert motion config to the MotionConfigPanel format
+  const getMotionConfigForPanel = useCallback(() => {
+    if (!selectedEmitter?.motion) return null;
+    const m = selectedEmitter.motion;
+    return {
+      type: m.type as 'linear' | 'curved' | 'homing' | 'wave' | 'spiral',
+      speedCurve: (m.speedCurve === 'easeIn' ? 'ease-in' :
+                   m.speedCurve === 'easeOut' ? 'ease-out' :
+                   m.speedCurve === 'easeInOut' ? 'ease-in-out' :
+                   m.speedCurve) as 'constant' | 'accelerating' | 'decelerating' | 'ease-in' | 'ease-out' | 'ease-in-out',
+      initialSpeed: m.initialSpeed,
+      finalSpeed: m.finalSpeed,
+      acceleration: m.acceleration,
+      rotationSpeed: m.rotationSpeed,
+      inheritAngle: m.inheritAngle,
+      curvature: m.curvature,
+      homingStrength: m.homingStrength * 100, // Convert 0-1 to 0-100
+      waveAmplitude: m.waveAmplitude,
+      waveFrequency: m.waveFrequency,
+      expansionRate: m.spiralExpansion,
+    };
+  }, [selectedEmitter?.motion]);
+
+  // Handle motion panel updates and convert back to MotionConfig format
+  const handleMotionPanelUpdate = useCallback(
+    (updates: Record<string, unknown>) => {
+      const motionUpdates: Partial<MotionConfig> = {};
+
+      if ('type' in updates) motionUpdates.type = updates.type as MotionConfig['type'];
+      if ('speedCurve' in updates) {
+        const curve = updates.speedCurve as string;
+        motionUpdates.speedCurve = (curve === 'ease-in' ? 'easeIn' :
+                                     curve === 'ease-out' ? 'easeOut' :
+                                     curve === 'ease-in-out' ? 'easeInOut' :
+                                     curve) as MotionConfig['speedCurve'];
+      }
+      if ('initialSpeed' in updates) motionUpdates.initialSpeed = updates.initialSpeed as number;
+      if ('finalSpeed' in updates) motionUpdates.finalSpeed = updates.finalSpeed as number;
+      if ('acceleration' in updates) motionUpdates.acceleration = updates.acceleration as number;
+      if ('rotationSpeed' in updates) motionUpdates.rotationSpeed = updates.rotationSpeed as number;
+      if ('inheritAngle' in updates) motionUpdates.inheritAngle = updates.inheritAngle as boolean;
+      if ('curvature' in updates) motionUpdates.curvature = updates.curvature as number;
+      if ('homingStrength' in updates) motionUpdates.homingStrength = (updates.homingStrength as number) / 100; // Convert 0-100 to 0-1
+      if ('waveAmplitude' in updates) motionUpdates.waveAmplitude = updates.waveAmplitude as number;
+      if ('waveFrequency' in updates) motionUpdates.waveFrequency = updates.waveFrequency as number;
+      if ('expansionRate' in updates) motionUpdates.spiralExpansion = updates.expansionRate as number;
+
+      handleMotionUpdate(motionUpdates);
+    },
+    [handleMotionUpdate]
   );
 
   return (
@@ -553,12 +665,53 @@ export function PatternEditor() {
               )}
             </div>
 
+            {selectedEmitter && (
+              <div style={styles.tabContainer}>
+                <button
+                  type="button"
+                  data-testid="emitter-tab"
+                  style={{
+                    ...styles.tab,
+                    ...(activeTab === 'emitter' ? styles.tabActive : {}),
+                    ...(hoveredTab === 'emitter' && activeTab !== 'emitter' ? styles.tabHover : {}),
+                  }}
+                  onClick={() => setActiveTab('emitter')}
+                  onMouseEnter={() => setHoveredTab('emitter')}
+                  onMouseLeave={() => setHoveredTab(null)}
+                >
+                  Emitter
+                </button>
+                <button
+                  type="button"
+                  data-testid="motion-tab"
+                  style={{
+                    ...styles.tab,
+                    ...(activeTab === 'motion' ? styles.tabActive : {}),
+                    ...(hoveredTab === 'motion' && activeTab !== 'motion' ? styles.tabHover : {}),
+                  }}
+                  onClick={() => setActiveTab('motion')}
+                  onMouseEnter={() => setHoveredTab('motion')}
+                  onMouseLeave={() => setHoveredTab(null)}
+                >
+                  Motion
+                </button>
+              </div>
+            )}
+
             <div style={styles.emitterConfigArea}>
-              <EmitterConfigPanel
-                emitterConfig={selectedEmitter}
-                onConfigChange={handleEmitterUpdate}
-                disabled={!selectedEmitter}
-              />
+              {activeTab === 'emitter' ? (
+                <EmitterConfigPanel
+                  emitterConfig={selectedEmitter}
+                  onConfigChange={handleEmitterUpdate}
+                  disabled={!selectedEmitter}
+                />
+              ) : (
+                <MotionConfigPanel
+                  config={getMotionConfigForPanel()}
+                  onConfigChange={handleMotionPanelUpdate}
+                  disabled={!selectedEmitter}
+                />
+              )}
             </div>
           </>
         ) : (

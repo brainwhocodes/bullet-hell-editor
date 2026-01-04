@@ -240,4 +240,120 @@ test.describe('Pattern Editor', () => {
     const rateInput = page.getByTestId('emitter-rate-input')
     await expect(rateInput).toBeVisible({ timeout: 5000 })
   })
+
+  test('emitter and motion tabs are visible when emitter is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Check for tabs
+    const emitterTab = page.getByTestId('emitter-tab')
+    await expect(emitterTab).toBeVisible({ timeout: 5000 })
+
+    const motionTab = page.getByTestId('motion-tab')
+    await expect(motionTab).toBeVisible({ timeout: 5000 })
+  })
+
+  test('can switch to motion tab and see motion config panel', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click motion tab
+    const motionTab = page.getByTestId('motion-tab')
+    await motionTab.click()
+    await page.waitForTimeout(300)
+
+    // Check for motion config panel
+    const motionConfigPanel = page.getByTestId('motion-config-panel')
+    await expect(motionConfigPanel).toBeVisible({ timeout: 5000 })
+  })
+
+  test('motion config panel shows motion type select', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click motion tab
+    const motionTab = page.getByTestId('motion-tab')
+    await motionTab.click()
+    await page.waitForTimeout(300)
+
+    // Check for motion type select
+    const motionTypeSelect = page.getByTestId('motion-type-select')
+    await expect(motionTypeSelect).toBeVisible({ timeout: 5000 })
+  })
+
+  test('motion config panel shows speed curve select', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click motion tab
+    const motionTab = page.getByTestId('motion-tab')
+    await motionTab.click()
+    await page.waitForTimeout(300)
+
+    // Check for speed curve select
+    const speedCurveSelect = page.getByTestId('speed-curve-select')
+    await expect(speedCurveSelect).toBeVisible({ timeout: 5000 })
+  })
+
+  test('motion config panel shows initial and final speed inputs', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Click motion tab
+    const motionTab = page.getByTestId('motion-tab')
+    await motionTab.click()
+    await page.waitForTimeout(300)
+
+    // Check for speed inputs
+    const initialSpeedInput = page.getByTestId('motion-initial-speed')
+    await expect(initialSpeedInput).toBeVisible({ timeout: 5000 })
+
+    const finalSpeedInput = page.getByTestId('motion-final-speed')
+    await expect(finalSpeedInput).toBeVisible({ timeout: 5000 })
+  })
 })
