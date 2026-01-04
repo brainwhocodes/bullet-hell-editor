@@ -37,6 +37,36 @@ export interface ImportAssetInput {
 }
 
 /**
+ * Options for searching and filtering assets.
+ */
+export interface SearchOptions {
+  /** Text query to search in name and tags */
+  query?: string
+  /** Filter by asset types (single or multiple) */
+  types?: AssetType[]
+  /** Filter by tags */
+  tags?: string[]
+  /** How to match tags: 'any' matches assets with at least one tag, 'all' requires all tags */
+  tagMatchMode?: 'any' | 'all'
+  /** Maximum number of results to return */
+  limit?: number
+  /** Number of results to skip (for pagination) */
+  offset?: number
+}
+
+/**
+ * Result of a paginated search operation.
+ */
+export interface SearchResult {
+  /** The matching assets for the current page */
+  assets: Asset[]
+  /** Total number of matching assets (before pagination) */
+  total: number
+  /** Whether there are more results available */
+  hasMore: boolean
+}
+
+/**
  * Local storage key for storing assets list.
  */
 const ASSETS_STORAGE_KEY = 'bullet-editor-assets'
@@ -255,38 +285,206 @@ export class AssetService {
   }
 
   /**
-   * Searches assets by name or tags within a project.
+   * Calculates a relevance score for an asset based on search query.
+   * Higher scores indicate better matches.
+   * - Exact name match: 100
+   * - Name starts with query: 80
+   * - Name contains query: 60
+   * - Tag exact match: 40
+   * - Tag starts with query: 30
+   * - Tag contains query: 20
    */
-  async searchAssets(projectId: string, query: string): Promise<Asset[]> {
-    const assets = this.getStoredAssets()
-    const lowerQuery = query.toLowerCase().trim()
-
-    if (!lowerQuery) {
-      return assets.filter((a) => a.projectId === projectId)
+  private calculateRelevanceScore(asset: Asset, query: string): number {
+    if (!query) {
+      return 0
     }
 
-    return assets.filter((a) => {
-      if (a.projectId !== projectId) {
+    const lowerQuery = query.toLowerCase()
+    const lowerName = asset.name.toLowerCase()
+    let score = 0
+
+    // Name matching (highest priority)
+    if (lowerName === lowerQuery) {
+      score += 100
+    } else if (lowerName.startsWith(lowerQuery)) {
+      score += 80
+    } else if (lowerName.includes(lowerQuery)) {
+      score += 60
+    }
+
+    // Tag matching
+    for (const tag of asset.tags) {
+      const lowerTag = tag.toLowerCase()
+      if (lowerTag === lowerQuery) {
+        score += 40
+        break // Only count best tag match
+      } else if (lowerTag.startsWith(lowerQuery)) {
+        score += 30
+        break
+      } else if (lowerTag.includes(lowerQuery)) {
+        score += 20
+        break
+      }
+    }
+
+    return score
+  }
+
+  /**
+   * Checks if an asset matches the given search options.
+   */
+  private matchesSearchOptions(asset: Asset, options: SearchOptions): boolean {
+    const { query, types, tags, tagMatchMode = 'any' } = options
+
+    // Filter by types
+    if (types && types.length > 0) {
+      if (!types.includes(asset.type)) {
+        return false
+      }
+    }
+
+    // Filter by tags
+    if (tags && tags.length > 0) {
+      const lowerTags = tags.map((t) => t.toLowerCase())
+      const assetLowerTags = asset.tags.map((t) => t.toLowerCase())
+
+      if (tagMatchMode === 'all') {
+        // All specified tags must be present
+        const hasAllTags = lowerTags.every((tag) =>
+          assetLowerTags.some((assetTag) => assetTag.includes(tag))
+        )
+        if (!hasAllTags) {
+          return false
+        }
+      } else {
+        // At least one tag must match
+        const hasAnyTag = lowerTags.some((tag) =>
+          assetLowerTags.some((assetTag) => assetTag.includes(tag))
+        )
+        if (!hasAnyTag) {
+          return false
+        }
+      }
+    }
+
+    // Filter by text query (case-insensitive, partial match)
+    if (query && query.trim()) {
+      const lowerQuery = query.toLowerCase().trim()
+
+      const nameMatches = asset.name.toLowerCase().includes(lowerQuery)
+      const tagMatches = asset.tags.some((tag) => tag.toLowerCase().includes(lowerQuery))
+      const typeMatches = asset.type.toLowerCase().includes(lowerQuery)
+
+      if (!nameMatches && !tagMatches && !typeMatches) {
+        return false
+      }
+    }
+
+    return true
+  }
+
+  /**
+   * Searches and filters assets within a project with advanced options.
+   *
+   * Supports:
+   * - Text search across name, tags, and type (case-insensitive, partial match)
+   * - Filter by asset types (single or multiple)
+   * - Filter by tags (match any or all)
+   * - Pagination with limit and offset
+   * - Results sorted by relevance (name matches first, then tag matches)
+   *
+   * @param projectId - The project ID to search within
+   * @param options - Search and filter options
+   * @returns Search result with matching assets and pagination info
+   */
+  async searchAssets(projectId: string, options: SearchOptions = {}): Promise<SearchResult> {
+    const { query, limit, offset = 0 } = options
+    const assets = this.getStoredAssets()
+
+    // Filter to project and apply search options
+    let matchingAssets = assets.filter((asset) => {
+      if (asset.projectId !== projectId) {
+        return false
+      }
+      return this.matchesSearchOptions(asset, options)
+    })
+
+    // Sort by relevance if there's a query
+    if (query && query.trim()) {
+      matchingAssets = matchingAssets
+        .map((asset) => ({
+          asset,
+          score: this.calculateRelevanceScore(asset, query.trim()),
+        }))
+        .sort((a, b) => b.score - a.score)
+        .map(({ asset }) => asset)
+    }
+
+    const total = matchingAssets.length
+
+    // Apply pagination
+    let paginatedAssets = matchingAssets
+    if (offset > 0) {
+      paginatedAssets = paginatedAssets.slice(offset)
+    }
+    if (limit !== undefined && limit > 0) {
+      paginatedAssets = paginatedAssets.slice(0, limit)
+    }
+
+    const hasMore = limit !== undefined && limit > 0 ? offset + limit < total : false
+
+    return {
+      assets: paginatedAssets,
+      total,
+      hasMore,
+    }
+  }
+
+  /**
+   * Retrieves assets that have any of the specified tags.
+   *
+   * @param projectId - The project ID to search within
+   * @param tags - Array of tags to match (case-insensitive)
+   * @returns Assets that have at least one of the specified tags
+   */
+  async getAssetsByTags(projectId: string, tags: string[]): Promise<Asset[]> {
+    if (!tags || tags.length === 0) {
+      return []
+    }
+
+    const assets = this.getStoredAssets()
+    const lowerTags = tags.map((t) => t.toLowerCase())
+
+    return assets.filter((asset) => {
+      if (asset.projectId !== projectId) {
         return false
       }
 
-      // Search in name
-      if (a.name.toLowerCase().includes(lowerQuery)) {
-        return true
-      }
-
-      // Search in tags
-      if (a.tags.some((tag) => tag.toLowerCase().includes(lowerQuery))) {
-        return true
-      }
-
-      // Search in type
-      if (a.type.toLowerCase().includes(lowerQuery)) {
-        return true
-      }
-
-      return false
+      return asset.tags.some((assetTag) =>
+        lowerTags.some((tag) => assetTag.toLowerCase().includes(tag))
+      )
     })
+  }
+
+  /**
+   * Returns a unique list of all tags used across assets in a project.
+   *
+   * @param projectId - The project ID to get tags for
+   * @returns Sorted array of unique tag names
+   */
+  async getAllTags(projectId: string): Promise<string[]> {
+    const assets = this.getStoredAssets()
+    const tagSet = new Set<string>()
+
+    for (const asset of assets) {
+      if (asset.projectId === projectId) {
+        for (const tag of asset.tags) {
+          tagSet.add(tag)
+        }
+      }
+    }
+
+    return Array.from(tagSet).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))
   }
 }
 

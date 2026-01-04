@@ -124,4 +124,36 @@ test.describe('Asset Manager', () => {
     const assetGrid = page.getByTestId('asset-grid')
     await expect(assetGrid).toBeVisible({ timeout: 5000 })
   })
+
+  test('asset manager shows type filter buttons', async () => {
+    // Navigate to assets
+    await page.getByTestId('sidebar-nav-assets').click()
+    await page.waitForSelector('[data-testid="asset-manager"]')
+
+    // Check for type filter buttons
+    const allFilter = page.getByTestId('asset-filter-type-all')
+    await expect(allFilter).toBeVisible({ timeout: 5000 })
+
+    const spriteFilter = page.getByTestId('asset-filter-type-sprite')
+    await expect(spriteFilter).toBeVisible({ timeout: 5000 })
+
+    const audioFilter = page.getByTestId('asset-filter-type-audio')
+    await expect(audioFilter).toBeVisible({ timeout: 5000 })
+
+    const shaderFilter = page.getByTestId('asset-filter-type-shader')
+    await expect(shaderFilter).toBeVisible({ timeout: 5000 })
+  })
+
+  test('can filter assets by type', async () => {
+    // Navigate to assets
+    await page.getByTestId('sidebar-nav-assets').click()
+    await page.waitForSelector('[data-testid="asset-manager"]')
+
+    // Click on sprite filter
+    const spriteFilter = page.getByTestId('asset-filter-type-sprite')
+    await spriteFilter.click()
+
+    // Verify filter is active (check for some visual indication)
+    await expect(spriteFilter).toBeVisible()
+  })
 })

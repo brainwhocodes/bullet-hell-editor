@@ -1,8 +1,12 @@
 import { useState, useCallback, useMemo, type CSSProperties } from 'react';
 import { AssetCard, type Asset } from '../components/AssetCard';
 import { AssetDropZone } from '../components/AssetDropZone';
+import { AssetFilters, type AssetTypeFilter } from '../components/AssetFilters';
+import { TagInput } from '../components/TagInput';
 
-type AssetTypeFilter = 'all' | Asset['type'];
+interface AssetWithTags extends Asset {
+  tags: string[];
+}
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -27,7 +31,7 @@ const styles: Record<string, CSSProperties> = {
   },
   toolbar: {
     display: 'flex',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: '16px',
     marginBottom: '24px',
     flexWrap: 'wrap',
@@ -46,44 +50,18 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: '8px',
   },
-  searchContainer: {
+  filtersWrapper: {
     flex: 1,
-    minWidth: '200px',
-    maxWidth: '400px',
-  },
-  searchInput: {
-    width: '100%',
-    padding: '10px 16px',
-    backgroundColor: '#313244',
-    border: '1px solid #45475a',
-    borderRadius: '8px',
-    color: '#cdd6f4',
-    fontSize: '14px',
-    outline: 'none',
-    transition: 'border-color 0.2s ease',
-  },
-  filterContainer: {
-    display: 'flex',
-    gap: '8px',
-  },
-  filterButton: {
-    padding: '8px 16px',
-    backgroundColor: 'transparent',
-    border: '1px solid #45475a',
-    borderRadius: '6px',
-    color: '#a6adc8',
-    fontSize: '12px',
-    fontWeight: 500,
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-  },
-  filterButtonActive: {
-    backgroundColor: '#89b4fa',
-    borderColor: '#89b4fa',
-    color: '#1e1e2e',
   },
   dropZoneWrapper: {
     marginBottom: '32px',
+  },
+  contentLayout: {
+    display: 'flex',
+    gap: '24px',
+  },
+  mainContent: {
+    flex: 1,
   },
   assetGrid: {
     display: 'grid',
@@ -117,31 +95,73 @@ const styles: Record<string, CSSProperties> = {
     textAlign: 'center',
     maxWidth: '320px',
   },
+  sidePanel: {
+    width: '280px',
+    flexShrink: 0,
+  },
+  sidePanelCard: {
+    backgroundColor: '#313244',
+    borderRadius: '12px',
+    padding: '16px',
+  },
+  sidePanelTitle: {
+    fontSize: '14px',
+    fontWeight: 600,
+    color: '#cdd6f4',
+    marginBottom: '12px',
+  },
+  selectedAssetInfo: {
+    marginBottom: '16px',
+    paddingBottom: '16px',
+    borderBottom: '1px solid #45475a',
+  },
+  selectedAssetName: {
+    fontSize: '16px',
+    fontWeight: 500,
+    color: '#cdd6f4',
+    marginBottom: '4px',
+  },
+  selectedAssetType: {
+    fontSize: '12px',
+    color: '#a6adc8',
+    textTransform: 'uppercase',
+  },
+  noSelectionText: {
+    fontSize: '13px',
+    color: '#6c7086',
+    textAlign: 'center',
+    padding: '24px 0',
+  },
 };
 
-const filterOptions: { value: AssetTypeFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'image', label: 'Images' },
-  { value: 'audio', label: 'Audio' },
-  { value: 'sprite', label: 'Sprites' },
-  { value: 'other', label: 'Other' },
-];
-
 // Mock data for demonstration
-const mockAssets: Asset[] = [
-  { id: '1', name: 'player_ship.png', type: 'sprite' },
-  { id: '2', name: 'enemy_basic.png', type: 'sprite' },
-  { id: '3', name: 'background_space.jpg', type: 'image' },
-  { id: '4', name: 'explosion.wav', type: 'audio' },
-  { id: '5', name: 'laser_shoot.mp3', type: 'audio' },
-  { id: '6', name: 'bullet_pattern.json', type: 'other' },
+const mockAssets: AssetWithTags[] = [
+  { id: '1', name: 'player_ship.png', type: 'sprite', tags: ['player', 'ship'] },
+  { id: '2', name: 'enemy_basic.png', type: 'sprite', tags: ['enemy', 'npc'] },
+  { id: '3', name: 'background_space.jpg', type: 'image', tags: ['background', 'space'] },
+  { id: '4', name: 'explosion.wav', type: 'audio', tags: ['sfx', 'explosion'] },
+  { id: '5', name: 'laser_shoot.mp3', type: 'audio', tags: ['sfx', 'weapon'] },
+  { id: '6', name: 'bullet_pattern.json', type: 'other', tags: ['data', 'patterns'] },
 ];
 
 export function AssetManager() {
-  const [assets, setAssets] = useState<Asset[]>(mockAssets);
+  const [assets, setAssets] = useState<AssetWithTags[]>(mockAssets);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<AssetTypeFilter>('all');
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [activeTypeFilter, setActiveTypeFilter] = useState<AssetTypeFilter>('all');
+  const [selectedTagFilters, setSelectedTagFilters] = useState<string[]>([]);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+
+  const selectedAsset = useMemo(() => {
+    return assets.find((a) => a.id === selectedAssetId) || null;
+  }, [assets, selectedAssetId]);
+
+  const availableTags = useMemo(() => {
+    const tagSet = new Set<string>();
+    assets.forEach((asset) => {
+      asset.tags.forEach((tag) => tagSet.add(tag));
+    });
+    return Array.from(tagSet).sort();
+  }, [assets]);
 
   const handleImportClick = useCallback(() => {
     const input = document.createElement('input');
@@ -157,7 +177,7 @@ export function AssetManager() {
   }, []);
 
   const handleFilesDropped = useCallback((files: File[]) => {
-    const newAssets: Asset[] = files.map((file, index) => {
+    const newAssets: AssetWithTags[] = files.map((file, index) => {
       let type: Asset['type'] = 'other';
       if (file.type.startsWith('image/')) {
         type = 'image';
@@ -169,6 +189,7 @@ export function AssetManager() {
         id: `new-${Date.now()}-${index}`,
         name: file.name,
         type,
+        tags: [],
       };
     });
 
@@ -176,8 +197,47 @@ export function AssetManager() {
   }, []);
 
   const handleAssetClick = useCallback((asset: Asset) => {
-    console.log('Asset clicked:', asset);
-    // TODO: Open asset details or editor
+    setSelectedAssetId(asset.id);
+  }, []);
+
+  const handleTagAdd = useCallback(
+    (tag: string) => {
+      if (!selectedAssetId) return;
+      setAssets((prev) =>
+        prev.map((asset) =>
+          asset.id === selectedAssetId && !asset.tags.includes(tag)
+            ? { ...asset, tags: [...asset.tags, tag] }
+            : asset
+        )
+      );
+    },
+    [selectedAssetId]
+  );
+
+  const handleTagRemove = useCallback(
+    (tag: string) => {
+      if (!selectedAssetId) return;
+      setAssets((prev) =>
+        prev.map((asset) =>
+          asset.id === selectedAssetId
+            ? { ...asset, tags: asset.tags.filter((t) => t !== tag) }
+            : asset
+        )
+      );
+    },
+    [selectedAssetId]
+  );
+
+  const handleTypeFilterChange = useCallback((type: AssetTypeFilter) => {
+    setActiveTypeFilter(type);
+  }, []);
+
+  const handleSearchChange = useCallback((query: string) => {
+    setSearchQuery(query);
+  }, []);
+
+  const handleTagFilterChange = useCallback((tags: string[]) => {
+    setSelectedTagFilters(tags);
   }, []);
 
   const filteredAssets = useMemo(() => {
@@ -185,11 +245,14 @@ export function AssetManager() {
       const matchesSearch = asset.name
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
-      const matchesFilter =
-        activeFilter === 'all' || asset.type === activeFilter;
-      return matchesSearch && matchesFilter;
+      const matchesTypeFilter =
+        activeTypeFilter === 'all' || asset.type === activeTypeFilter;
+      const matchesTagFilter =
+        selectedTagFilters.length === 0 ||
+        selectedTagFilters.some((tag) => asset.tags.includes(tag));
+      return matchesSearch && matchesTypeFilter && matchesTagFilter;
     });
-  }, [assets, searchQuery, activeFilter]);
+  }, [assets, searchQuery, activeTypeFilter, selectedTagFilters]);
 
   return (
     <div data-testid="asset-manager" style={styles.container}>
@@ -215,49 +278,16 @@ export function AssetManager() {
           Import Assets
         </button>
 
-        <div style={styles.searchContainer}>
-          <input
-            type="text"
-            data-testid="asset-search-input"
-            placeholder="Search assets..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onFocus={() => setIsSearchFocused(true)}
-            onBlur={() => setIsSearchFocused(false)}
-            style={{
-              ...styles.searchInput,
-              borderColor: isSearchFocused ? '#89b4fa' : '#45475a',
-            }}
+        <div style={styles.filtersWrapper}>
+          <AssetFilters
+            activeTypeFilter={activeTypeFilter}
+            onTypeFilterChange={handleTypeFilterChange}
+            searchQuery={searchQuery}
+            onSearchChange={handleSearchChange}
+            availableTags={availableTags}
+            selectedTags={selectedTagFilters}
+            onTagFilterChange={handleTagFilterChange}
           />
-        </div>
-
-        <div style={styles.filterContainer}>
-          {filterOptions.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              data-testid={`asset-filter-${option.value}`}
-              style={{
-                ...styles.filterButton,
-                ...(activeFilter === option.value
-                  ? styles.filterButtonActive
-                  : {}),
-              }}
-              onClick={() => setActiveFilter(option.value)}
-              onMouseEnter={(e) => {
-                if (activeFilter !== option.value) {
-                  e.currentTarget.style.backgroundColor = '#45475a';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeFilter !== option.value) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -265,23 +295,51 @@ export function AssetManager() {
         <AssetDropZone onFilesDropped={handleFilesDropped} />
       </div>
 
-      {filteredAssets.length === 0 ? (
-        <div style={styles.emptyState}>
-          <div style={styles.emptyIcon}>&#128194;</div>
-          <h3 style={styles.emptyTitle}>No assets found</h3>
-          <p style={styles.emptyDescription}>
-            {searchQuery || activeFilter !== 'all'
-              ? 'Try adjusting your search or filter criteria.'
-              : 'Import some assets to get started.'}
-          </p>
+      <div style={styles.contentLayout}>
+        <div style={styles.mainContent}>
+          {filteredAssets.length === 0 ? (
+            <div style={styles.emptyState}>
+              <div style={styles.emptyIcon}>&#128194;</div>
+              <h3 style={styles.emptyTitle}>No assets found</h3>
+              <p style={styles.emptyDescription}>
+                {searchQuery || activeTypeFilter !== 'all' || selectedTagFilters.length > 0
+                  ? 'Try adjusting your search or filter criteria.'
+                  : 'Import some assets to get started.'}
+              </p>
+            </div>
+          ) : (
+            <div data-testid="asset-grid" style={styles.assetGrid}>
+              {filteredAssets.map((asset) => (
+                <AssetCard key={asset.id} asset={asset} onClick={handleAssetClick} />
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <div data-testid="asset-grid" style={styles.assetGrid}>
-          {filteredAssets.map((asset) => (
-            <AssetCard key={asset.id} asset={asset} onClick={handleAssetClick} />
-          ))}
+
+        <div style={styles.sidePanel}>
+          <div style={styles.sidePanelCard}>
+            <h3 style={styles.sidePanelTitle}>Asset Tags</h3>
+            {selectedAsset ? (
+              <>
+                <div style={styles.selectedAssetInfo}>
+                  <div style={styles.selectedAssetName}>{selectedAsset.name}</div>
+                  <div style={styles.selectedAssetType}>{selectedAsset.type}</div>
+                </div>
+                <TagInput
+                  tags={selectedAsset.tags}
+                  onTagAdd={handleTagAdd}
+                  onTagRemove={handleTagRemove}
+                  placeholder="Add tag..."
+                />
+              </>
+            ) : (
+              <div style={styles.noSelectionText}>
+                Select an asset to manage its tags
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
