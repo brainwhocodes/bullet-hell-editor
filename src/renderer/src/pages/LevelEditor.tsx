@@ -7,7 +7,9 @@ import { LevelConfigPanel } from '../components/LevelConfigPanel'
 import { WaveListPanel } from '../components/WaveListPanel'
 import { WaveConfigPanel } from '../components/WaveConfigPanel'
 import { WaveSpawnPanel } from '../components/WaveSpawnPanel'
+import { SpawnPointPanel } from '../components/SpawnPointPanel'
 import levelService from '../services/LevelService'
+import type { SpawnPoint } from '../types/level'
 
 // Mock available enemies for now - will be replaced with actual enemy service
 const mockAvailableEnemies = [
@@ -150,6 +152,7 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
   const [levels, setLevels] = useState<Level[]>([])
   const [selectedLevel, setSelectedLevel] = useState<Level | null>(null)
   const [selectedWaveIndex, setSelectedWaveIndex] = useState(0)
+  const [selectedSpawnPointId, setSelectedSpawnPointId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<EditorTab>('overview')
   const [hoveredTab, setHoveredTab] = useState<EditorTab | null>(null)
 
@@ -216,8 +219,8 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
   )
 
   const handleSpawnPointClick = useCallback((spawnPointId: string) => {
-    console.log('Spawn point clicked:', spawnPointId)
-    // Could open spawn point editor or select it
+    setSelectedSpawnPointId(spawnPointId)
+    setActiveTab('spawns')
   }, [])
 
   // Wave handlers
@@ -329,6 +332,48 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
     [selectedLevel, selectedWaveIndex]
   )
 
+  // Spawn point handlers
+  const handleSpawnPointAdd = useCallback(
+    async (x: number, y: number) => {
+      if (!selectedLevel) return
+
+      const updated = await levelService.addSpawnPoint(selectedLevel.id, x, y)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+      // Select the newly added spawn point
+      const newSpawnPoint = updated.config.spawnPoints[updated.config.spawnPoints.length - 1]
+      if (newSpawnPoint) {
+        setSelectedSpawnPointId(newSpawnPoint.id)
+      }
+    },
+    [selectedLevel]
+  )
+
+  const handleSpawnPointRemove = useCallback(
+    async (spawnPointId: string) => {
+      if (!selectedLevel) return
+
+      const updated = await levelService.removeSpawnPoint(selectedLevel.id, spawnPointId)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+      if (selectedSpawnPointId === spawnPointId) {
+        setSelectedSpawnPointId(null)
+      }
+    },
+    [selectedLevel, selectedSpawnPointId]
+  )
+
+  const handleSpawnPointChange = useCallback(
+    async (spawnPointId: string, updates: Partial<SpawnPoint>) => {
+      if (!selectedLevel) return
+
+      const updated = await levelService.updateSpawnPoint(selectedLevel.id, spawnPointId, updates)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+    },
+    [selectedLevel]
+  )
+
   const tabs: { id: EditorTab; label: string }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'waves', label: 'Waves' },
@@ -433,10 +478,16 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
                   </div>
                 )}
                 {activeTab === 'spawns' && (
-                  <LevelConfigPanel
-                    level={selectedLevel.config}
-                    onConfigChange={handleConfigChange}
-                  />
+                  <div style={styles.waveEditorContainer}>
+                    <SpawnPointPanel
+                      spawnPoints={selectedLevel.config.spawnPoints}
+                      selectedSpawnPointId={selectedSpawnPointId}
+                      onSpawnPointSelect={setSelectedSpawnPointId}
+                      onSpawnPointAdd={handleSpawnPointAdd}
+                      onSpawnPointRemove={handleSpawnPointRemove}
+                      onSpawnPointChange={handleSpawnPointChange}
+                    />
+                  </div>
                 )}
                 {activeTab === 'background' && (
                   <LevelConfigPanel
