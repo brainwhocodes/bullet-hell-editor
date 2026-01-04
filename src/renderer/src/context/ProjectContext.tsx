@@ -25,6 +25,9 @@ export enum EditorType {
   Player = 'player',
   Vfx = 'vfx',
   Audio = 'audio',
+  Timeline = 'timeline',
+  Script = 'script',
+  Preview = 'preview',
   Asset = 'asset',
   Settings = 'settings',
 }

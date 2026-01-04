@@ -113,7 +113,9 @@ const styles: Record<string, CSSProperties> = {
     padding: '10px 16px',
     cursor: 'pointer',
     transition: 'background-color 0.15s ease',
-    borderLeft: '3px solid transparent',
+    borderLeftWidth: '3px',
+    borderLeftStyle: 'solid',
+    borderLeftColor: 'transparent',
   },
   itemHover: {
     backgroundColor: colors.surface0,

@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import type { Migration } from 'kysely'
-import { getMigrations, migration001Initial } from '../../../src/renderer/src/database/migrations'
+import {
+  getMigrations,
+  migration001Initial,
+  migration004ProjectSettings,
+} from '../../../src/renderer/src/database/migrations'
 
 describe('Database Migrations', () => {
   describe('getMigrations()', () => {
@@ -188,11 +192,11 @@ describe('Database Migrations', () => {
   })
 
   describe('Migration count and completeness', () => {
-    it('should have exactly 3 migrations currently', () => {
+    it('should have exactly 4 migrations currently', () => {
       const migrations = getMigrations()
       const count = Object.keys(migrations).length
 
-      expect(count).toBe(3)
+      expect(count).toBe(4)
     })
 
     it('should have no gaps in migration numbers', () => {
@@ -204,6 +208,34 @@ describe('Database Migrations', () => {
         const actualNumber = parseInt(name.substring(0, 3), 10)
         expect(actualNumber).toBe(expectedNumber)
       })
+    })
+  })
+
+  describe('migration004ProjectSettings', () => {
+    it('should be exported directly', () => {
+      expect(migration004ProjectSettings).toBeDefined()
+    })
+
+    it('should have an up function', () => {
+      expect(migration004ProjectSettings.up).toBeDefined()
+      expect(typeof migration004ProjectSettings.up).toBe('function')
+    })
+
+    it('should have a down function', () => {
+      expect(migration004ProjectSettings.down).toBeDefined()
+      expect(typeof migration004ProjectSettings.down).toBe('function')
+    })
+
+    it('should be the same as the one in getMigrations()', () => {
+      const migrations = getMigrations()
+
+      expect(migration004ProjectSettings).toBe(migrations['004_project_settings'])
+    })
+
+    it('should satisfy the Migration type', () => {
+      const verifyMigrationType = <T extends Migration>(_m: T): boolean => true
+
+      expect(verifyMigrationType(migration004ProjectSettings)).toBe(true)
     })
   })
 })

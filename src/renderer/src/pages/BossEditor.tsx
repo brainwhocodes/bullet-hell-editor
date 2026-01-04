@@ -9,15 +9,7 @@ import { PhaseListPanel } from '../components/PhaseListPanel'
 import { PhaseConfigPanel } from '../components/PhaseConfigPanel'
 import { PhasePatternPanel } from '../components/PhasePatternPanel'
 import bossService from '../services/BossService'
-
-// Mock available patterns for now - will be replaced with actual pattern service
-const mockAvailablePatterns = [
-  { id: 'spiral-1', name: 'Spiral Shot' },
-  { id: 'burst-1', name: 'Radial Burst' },
-  { id: 'aimed-1', name: 'Aimed Shot' },
-  { id: 'wave-1', name: 'Wave Pattern' },
-  { id: 'random-1', name: 'Random Spray' },
-]
+import patternService from '../services/PatternService'
 
 export interface BossEditorProps {
   projectId: string
@@ -178,14 +170,19 @@ export function BossEditor({ projectId }: BossEditorProps) {
   const [selectedPhaseIndex, setSelectedPhaseIndex] = useState(0)
   const [activeTab, setActiveTab] = useState<EditorTab>('properties')
   const [hoveredTab, setHoveredTab] = useState<EditorTab | null>(null)
+  const [availablePatterns, setAvailablePatterns] = useState<{ id: string; name: string }[]>([])
 
-  // Load bosses on mount
+  // Load bosses and patterns on mount
   useEffect(() => {
-    const loadBosses = async () => {
-      const loadedBosses = await bossService.getBosses(projectId)
+    const loadData = async () => {
+      const [loadedBosses, loadedPatterns] = await Promise.all([
+        bossService.getBosses(projectId),
+        patternService.getPatterns(projectId),
+      ])
       setBosses(loadedBosses)
+      setAvailablePatterns(loadedPatterns.map((p) => ({ id: p.id, name: p.name })))
     }
-    loadBosses()
+    loadData()
   }, [projectId])
 
   // Convert Boss[] to BossListItem[]
@@ -420,7 +417,7 @@ export function BossEditor({ projectId }: BossEditorProps) {
                     />
                     <PhasePatternPanel
                       patterns={selectedBoss.config.phases[selectedPhaseIndex]?.patterns || []}
-                      availablePatterns={mockAvailablePatterns}
+                      availablePatterns={availablePatterns}
                       onPatternsChange={handlePhasePatternsChange}
                     />
                   </div>

@@ -249,6 +249,116 @@ export interface PatternTable {
 }
 
 /**
+ * Project settings table schema.
+ *
+ * Stores per-project game settings in the database.
+ * Each project can have one settings record.
+ *
+ * SQLite column types:
+ * - id: TEXT (Primary Key)
+ * - project_id: TEXT (Foreign Key -> projects.id, unique)
+ * - title: TEXT
+ * - width: INTEGER
+ * - height: INTEGER
+ * - target_fps: INTEGER
+ * - fullscreen: INTEGER (0 or 1)
+ * - vsync: INTEGER (0 or 1)
+ * - starting_lives: INTEGER
+ * - continues: INTEGER
+ * - difficulties: TEXT (JSON array)
+ * - default_difficulty: TEXT
+ * - created_at: INTEGER (Unix timestamp)
+ * - updated_at: INTEGER (Unix timestamp)
+ */
+export interface ProjectSettingsTable {
+  /**
+   * Unique identifier for the settings record.
+   * TEXT type in SQLite, typically a UUID.
+   */
+  id: string;
+
+  /**
+   * Reference to the project these settings belong to.
+   * TEXT type in SQLite, foreign key to projects.id.
+   * Unique constraint ensures one settings per project.
+   */
+  project_id: string;
+
+  /**
+   * Game title.
+   * TEXT type in SQLite.
+   */
+  title: string;
+
+  /**
+   * Game resolution width.
+   * INTEGER type in SQLite.
+   */
+  width: number;
+
+  /**
+   * Game resolution height.
+   * INTEGER type in SQLite.
+   */
+  height: number;
+
+  /**
+   * Target frame rate.
+   * INTEGER type in SQLite.
+   */
+  target_fps: number;
+
+  /**
+   * Enable fullscreen mode.
+   * INTEGER type in SQLite (0 or 1 for boolean).
+   */
+  fullscreen: number;
+
+  /**
+   * Enable VSync.
+   * INTEGER type in SQLite (0 or 1 for boolean).
+   */
+  vsync: number;
+
+  /**
+   * Player starting lives.
+   * INTEGER type in SQLite.
+   */
+  starting_lives: number;
+
+  /**
+   * Initial continues.
+   * INTEGER type in SQLite.
+   */
+  continues: number;
+
+  /**
+   * JSON array of difficulty level definitions.
+   * TEXT type in SQLite.
+   * Store as JSON.stringify() and parse with JSON.parse().
+   */
+  difficulties: string;
+
+  /**
+   * Default difficulty ID.
+   * TEXT type in SQLite.
+   */
+  default_difficulty: string;
+
+  /**
+   * Unix timestamp when the settings were created.
+   * INTEGER type in SQLite.
+   */
+  created_at: number;
+
+  /**
+   * Unix timestamp when the settings were last updated.
+   * INTEGER type in SQLite.
+   */
+  updated_at: number;
+}
+
+/**
  * Main database interface for Kysely.
  *
  * Maps table names to their corresponding TypeScript interfaces.
@@ -287,4 +397,9 @@ export interface Database {
    * The patterns table containing all bullet pattern definitions.
    */
   patterns: PatternTable;
+
+  /**
+   * The project_settings table containing per-project game settings.
+   */
+  project_settings: ProjectSettingsTable;
 }

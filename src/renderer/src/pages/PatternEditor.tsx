@@ -1,4 +1,4 @@
-import { useState, useCallback, type CSSProperties } from 'react';
+import { useState, useCallback, useEffect, type CSSProperties } from 'react';
 import { PatternList, type Pattern } from '../components/PatternList';
 import { PatternCanvas } from '../components/PatternCanvas';
 import { EmitterConfigPanel } from '../components/EmitterConfigPanel';
@@ -147,7 +147,9 @@ const styles: Record<string, CSSProperties> = {
     padding: '8px 16px',
     cursor: 'pointer',
     transition: 'background-color 0.15s ease',
-    borderLeft: '3px solid transparent',
+    borderLeftWidth: '3px',
+    borderLeftStyle: 'solid',
+    borderLeftColor: 'transparent',
   },
   emitterItemHover: {
     backgroundColor: '#313244',
@@ -256,11 +258,16 @@ function generateEmitterId(): string {
 // Create default emitter config
 function createDefaultEmitter(): EmitterConfig {
   return {
+    id: generateEmitterId(),
     type: 'radial',
     bulletCount: 8,
     spreadAngle: 360,
     fireRate: 2,
     bulletSpeed: 200,
+    startAngle: 0,
+    endAngle: 360,
+    rotationSpeed: 90,
+    aimAtPlayer: true,
     motion: createDefaultMotionConfig(),
     symmetry: createDefaultSymmetryConfig(),
   };
@@ -282,7 +289,20 @@ const initialPatterns: PatternWithData[] = [
     name: 'Spiral Pattern',
     data: {
       emitters: [
-        { type: 'spiral', bulletCount: 12, spreadAngle: 360, fireRate: 5, bulletSpeed: 150, motion: createDefaultMotionConfig(), symmetry: createDefaultSymmetryConfig() },
+        {
+          id: 'emitter-spiral-1',
+          type: 'spiral',
+          bulletCount: 12,
+          spreadAngle: 360,
+          fireRate: 5,
+          bulletSpeed: 150,
+          startAngle: 0,
+          endAngle: 360,
+          rotationSpeed: 120,
+          aimAtPlayer: false,
+          motion: createDefaultMotionConfig(),
+          symmetry: createDefaultSymmetryConfig(),
+        },
       ],
       duration: 0,
       looping: true,
@@ -293,7 +313,20 @@ const initialPatterns: PatternWithData[] = [
     name: 'Circular Burst',
     data: {
       emitters: [
-        { type: 'radial', bulletCount: 16, spreadAngle: 360, fireRate: 2, bulletSpeed: 200, motion: createDefaultMotionConfig(), symmetry: createDefaultSymmetryConfig() },
+        {
+          id: 'emitter-circular-1',
+          type: 'radial',
+          bulletCount: 16,
+          spreadAngle: 360,
+          fireRate: 2,
+          bulletSpeed: 200,
+          startAngle: 0,
+          endAngle: 360,
+          rotationSpeed: 0,
+          aimAtPlayer: false,
+          motion: createDefaultMotionConfig(),
+          symmetry: createDefaultSymmetryConfig(),
+        },
       ],
       duration: 0,
       looping: false,
@@ -304,7 +337,20 @@ const initialPatterns: PatternWithData[] = [
     name: 'Aimed Shot',
     data: {
       emitters: [
-        { type: 'aimed', bulletCount: 3, spreadAngle: 30, fireRate: 4, bulletSpeed: 300, motion: createDefaultMotionConfig(), symmetry: createDefaultSymmetryConfig() },
+        {
+          id: 'emitter-aimed-1',
+          type: 'aimed',
+          bulletCount: 3,
+          spreadAngle: 30,
+          fireRate: 4,
+          bulletSpeed: 300,
+          startAngle: 0,
+          endAngle: 360,
+          rotationSpeed: 0,
+          aimAtPlayer: true,
+          motion: createDefaultMotionConfig(),
+          symmetry: createDefaultSymmetryConfig(),
+        },
       ],
       duration: 0,
       looping: true,
@@ -330,20 +376,44 @@ export function PatternEditor() {
   const selectedEmitter =
     selectedEmitterIndex !== null ? patternData.emitters[selectedEmitterIndex] ?? null : null;
 
+  // Auto-select first emitter on initial load if pattern has emitters and none is selected
+  useEffect(() => {
+    if (selectedPatternId && selectedEmitterIndex === null) {
+      const pattern = patterns.find((p) => p.id === selectedPatternId);
+      const emitters = pattern?.data?.emitters ?? [];
+      if (emitters.length > 0) {
+        setSelectedEmitterIndex(0);
+      }
+    }
+  }, [selectedPatternId, selectedEmitterIndex, patterns]);
+
   const handlePatternSelect = useCallback((pattern: Pattern) => {
     setSelectedPatternId(pattern.id);
-    setSelectedEmitterIndex(null);
-  }, []);
+    // Auto-select the first emitter if the pattern has emitters
+    const patternWithData = patterns.find((p) => p.id === pattern.id);
+    const emitters = patternWithData?.data?.emitters ?? [];
+    if (emitters.length > 0) {
+      setSelectedEmitterIndex(0);
+    } else {
+      setSelectedEmitterIndex(null);
+    }
+  }, [patterns]);
 
   const handlePatternCreate = useCallback(() => {
+    // Create a new pattern with a default emitter so user can immediately configure
+    const defaultEmitter = createDefaultEmitter();
     const newPattern: PatternWithData = {
       id: generateId(),
       name: `New Pattern ${patterns.length + 1}`,
-      data: createDefaultPatternData(),
+      data: {
+        emitters: [defaultEmitter],
+        duration: 0,
+        looping: true,
+      },
     };
     setPatterns((prev) => [...prev, newPattern]);
     setSelectedPatternId(newPattern.id);
-    setSelectedEmitterIndex(null);
+    setSelectedEmitterIndex(0); // Auto-select the default emitter
   }, [patterns.length]);
 
   const handlePatternDelete = useCallback(

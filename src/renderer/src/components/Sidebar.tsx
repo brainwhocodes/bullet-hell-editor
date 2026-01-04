@@ -40,6 +40,16 @@ const navSections: NavSection[] = [
       { id: 'assets', label: 'Assets', testId: 'sidebar-nav-assets', editorType: EditorType.Asset },
     ],
   },
+  {
+    id: 'tools',
+    label: 'Tools',
+    items: [
+      { id: 'timeline', label: 'Timeline', testId: 'sidebar-nav-timeline', editorType: EditorType.Timeline },
+      { id: 'scripts', label: 'Scripts', testId: 'sidebar-nav-scripts', editorType: EditorType.Script },
+      { id: 'preview', label: 'Preview', testId: 'sidebar-nav-preview', editorType: EditorType.Preview },
+      { id: 'settings', label: 'Settings', testId: 'sidebar-nav-settings', editorType: EditorType.Settings },
+    ],
+  },
 ];
 
 const styles: Record<string, CSSProperties> = {
@@ -102,7 +112,9 @@ const styles: Record<string, CSSProperties> = {
     padding: '8px 16px 8px 24px',
     cursor: 'pointer',
     transition: 'background-color 0.15s ease',
-    borderLeft: '3px solid transparent',
+    borderLeftWidth: '3px',
+    borderLeftStyle: 'solid',
+    borderLeftColor: 'transparent',
   },
   navItemHover: {
     backgroundColor: '#313244',

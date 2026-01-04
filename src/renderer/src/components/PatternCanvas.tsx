@@ -211,6 +211,74 @@ function drawEmitterCenter(
   ctx.stroke();
 }
 
+/**
+ * Draws static bullet preview positions when paused.
+ * Shows where bullets will spawn based on emitter configuration.
+ */
+function drawStaticBulletPreview(
+  ctx: CanvasRenderingContext2D,
+  patternData: PatternData,
+  centerX: number,
+  centerY: number
+) {
+  if (!patternData.emitters || patternData.emitters.length === 0) return;
+
+  const radius = 6; // Slightly larger for visibility
+  const previewDistance = 40; // Distance from center to draw preview bullets
+
+  for (let emitterIndex = 0; emitterIndex < patternData.emitters.length; emitterIndex++) {
+    const emitter = patternData.emitters[emitterIndex];
+    const color = bulletColors[emitterIndex % bulletColors.length];
+    const bulletCount = emitter.bulletCount || 1;
+    const spreadAngle = emitter.spreadAngle || 360;
+
+    // Calculate bullet positions based on emitter type
+    for (let i = 0; i < bulletCount; i++) {
+      let angle: number;
+
+      if (spreadAngle >= 360) {
+        // Full circle distribution
+        angle = (360 / bulletCount) * i;
+      } else {
+        // Spread within arc
+        const startAngle = -spreadAngle / 2;
+        const step = bulletCount > 1 ? spreadAngle / (bulletCount - 1) : 0;
+        angle = startAngle + step * i;
+      }
+
+      const radAngle = (angle * Math.PI) / 180;
+      const x = centerX + Math.cos(radAngle) * previewDistance;
+      const y = centerY + Math.sin(radAngle) * previewDistance;
+
+      // Draw semi-transparent bullet preview
+      ctx.globalAlpha = 0.6;
+
+      // Draw bullet core
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw bullet glow
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Draw a label
+  ctx.fillStyle = colors.subtext;
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Preview (Press Play)', centerX, centerY + previewDistance + 25);
+}
+
 export function PatternCanvas({ patternName, patternId, patternData }: PatternCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -262,10 +330,14 @@ export function PatternCanvas({ patternName, patternId, patternData }: PatternCa
     };
   }, []);
 
-  // Update engine with pattern data
+  // Update engine with pattern data and auto-play
   useEffect(() => {
     if (engineRef.current && patternData) {
       engineRef.current.setPatternData(patternData);
+      // Auto-play when pattern has emitters
+      if (patternData.emitters && patternData.emitters.length > 0) {
+        engineRef.current.play();
+      }
     }
   }, [patternData]);
 
@@ -286,17 +358,24 @@ export function PatternCanvas({ patternName, patternId, patternData }: PatternCa
       drawGrid(ctx, canvasSize.width, canvasSize.height);
 
       // Draw emitter center
-      drawEmitterCenter(ctx, canvasSize.width / 2, canvasSize.height / 2);
+      const centerX = canvasSize.width / 2;
+      const centerY = canvasSize.height / 2;
+      drawEmitterCenter(ctx, centerX, centerY);
 
-      // Draw bullets
-      for (const bullet of previewState.bullets) {
-        const color = bulletColors[bullet.emitterIndex % bulletColors.length];
-        drawBullet(ctx, bullet, color);
+      // Draw bullets if playing, or static preview if paused
+      if (previewState.bullets.length > 0) {
+        for (const bullet of previewState.bullets) {
+          const color = bulletColors[bullet.emitterIndex % bulletColors.length];
+          drawBullet(ctx, bullet, color);
+        }
+      } else if (patternData && patternData.emitters && patternData.emitters.length > 0 && !previewState.isPlaying) {
+        // Show static preview when paused and no bullets
+        drawStaticBulletPreview(ctx, patternData, centerX, centerY);
       }
     };
 
     render();
-  }, [previewState, canvasSize]);
+  }, [previewState, canvasSize, patternData]);
 
   // Control handlers
   const handlePlayPause = useCallback(() => {

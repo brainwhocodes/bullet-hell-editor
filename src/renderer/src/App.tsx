@@ -2,6 +2,7 @@ import './styles/global.css';
 import { Home } from './pages/Home';
 import { Workspace } from './pages/Workspace';
 import { ProjectProvider, useProject } from './context/ProjectContext';
+import { CommandHistoryProvider } from './context/CommandHistoryContext';
 
 /**
  * Router component that displays the appropriate page based on project state.
@@ -22,7 +23,9 @@ function AppRouter() {
 function App() {
   return (
     <ProjectProvider>
-      <AppRouter />
+      <CommandHistoryProvider>
+        <AppRouter />
+      </CommandHistoryProvider>
     </ProjectProvider>
   );
 }

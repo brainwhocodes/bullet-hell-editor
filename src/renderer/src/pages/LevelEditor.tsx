@@ -9,16 +9,8 @@ import { WaveConfigPanel } from '../components/WaveConfigPanel'
 import { WaveSpawnPanel } from '../components/WaveSpawnPanel'
 import { SpawnPointPanel } from '../components/SpawnPointPanel'
 import levelService from '../services/LevelService'
+import enemyService from '../services/EnemyService'
 import type { SpawnPoint } from '../types/level'
-
-// Mock available enemies for now - will be replaced with actual enemy service
-const mockAvailableEnemies = [
-  { id: 'enemy-basic', name: 'Basic Enemy' },
-  { id: 'enemy-fast', name: 'Fast Runner' },
-  { id: 'enemy-tank', name: 'Tank' },
-  { id: 'enemy-shooter', name: 'Shooter' },
-  { id: 'enemy-bomber', name: 'Bomber' },
-]
 
 export interface LevelEditorProps {
   projectId: string
@@ -155,14 +147,19 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
   const [selectedSpawnPointId, setSelectedSpawnPointId] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<EditorTab>('overview')
   const [hoveredTab, setHoveredTab] = useState<EditorTab | null>(null)
+  const [availableEnemies, setAvailableEnemies] = useState<{ id: string; name: string }[]>([])
 
-  // Load levels on mount
+  // Load levels and enemies on mount
   useEffect(() => {
-    const loadLevels = async () => {
-      const loadedLevels = await levelService.getLevels(projectId)
+    const loadData = async () => {
+      const [loadedLevels, loadedEnemies] = await Promise.all([
+        levelService.getLevels(projectId),
+        enemyService.getEnemies(projectId),
+      ])
       setLevels(loadedLevels)
+      setAvailableEnemies(loadedEnemies.map((e) => ({ id: e.id, name: e.name })))
     }
-    loadLevels()
+    loadData()
   }, [projectId])
 
   // Convert Level[] to LevelListItem[]
@@ -470,7 +467,7 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
                     <WaveSpawnPanel
                       spawns={selectedLevel.config.waves[selectedWaveIndex]?.spawns || []}
                       spawnPoints={selectedLevel.config.spawnPoints}
-                      availableEnemies={mockAvailableEnemies}
+                      availableEnemies={availableEnemies}
                       onSpawnAdd={handleSpawnAdd}
                       onSpawnRemove={handleSpawnRemove}
                       onSpawnChange={handleSpawnChange}

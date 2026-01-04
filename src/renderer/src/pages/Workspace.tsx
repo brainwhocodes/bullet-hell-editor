@@ -1,8 +1,8 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useProject, EditorType } from '../context/ProjectContext';
+import { useCommandHistoryContext } from '../context/CommandHistoryContext';
 import { Sidebar } from '../components/Sidebar';
 import { EditorTabs, type EditorTab } from '../components/EditorTabs';
-import { PropertiesPanel, type PropertyGroup } from '../components/PropertiesPanel';
 import { UndoRedoButtons } from '../components/UndoRedoButtons';
 import { AutosaveIndicator } from '../components/AutosaveIndicator';
 import { AssetManager } from './AssetManager';
@@ -11,6 +11,12 @@ import { EnemyEditor } from './EnemyEditor';
 import { BossEditor } from './BossEditor';
 import { LevelEditor } from './LevelEditor';
 import { PlayerEditor } from './PlayerEditor';
+import { VfxEditor } from './VfxEditor';
+import { AudioEditor } from './AudioEditor';
+import { GamePreview } from './GamePreview';
+import { SettingsEditor } from './SettingsEditor';
+import { TimelineEditor } from './TimelineEditor';
+import { ScriptEditor } from './ScriptEditor';
 
 export interface ProjectData {
   id: string;
@@ -104,59 +110,14 @@ const sampleTabs: EditorTab[] = [
   { id: 'pattern-spiral', title: 'Spiral Pattern', type: 'pattern' },
 ];
 
-const samplePropertyGroups: PropertyGroup[] = [
-  {
-    id: 'transform',
-    label: 'Transform',
-    properties: [
-      { key: 'x', label: 'X Position', value: 100, type: 'number' },
-      { key: 'y', label: 'Y Position', value: 200, type: 'number' },
-      { key: 'rotation', label: 'Rotation', value: 0, type: 'number' },
-      { key: 'scale', label: 'Scale', value: 1, type: 'number' },
-    ],
-  },
-  {
-    id: 'appearance',
-    label: 'Appearance',
-    properties: [
-      { key: 'color', label: 'Color', value: '#89b4fa', type: 'color' },
-      { key: 'visible', label: 'Visible', value: true, type: 'boolean' },
-    ],
-  },
-];
 
 export function Workspace({ children }: WorkspaceProps) {
   const { currentProject } = useProject();
+  const { undo, redo, canUndo, canRedo } = useCommandHistoryContext();
   const [activeNavItem, setActiveNavItem] = useState<string>('levels');
   const [activeEditorType, setActiveEditorType] = useState<EditorType | null>(EditorType.Level);
   const [tabs, setTabs] = useState<EditorTab[]>(sampleTabs);
   const [activeTabId, setActiveTabId] = useState<string>(sampleTabs[0]?.id || '');
-  const [selectedItem] = useState<{ type: string; name: string } | undefined>({
-    type: 'Enemy',
-    name: 'Basic Enemy',
-  });
-  const [propertyGroups] = useState<PropertyGroup[]>(samplePropertyGroups);
-
-  // Command history state for undo/redo
-  // TODO: Replace with actual command history context integration
-  const [canUndo, _setCanUndo] = useState(false);
-  const [canRedo, _setCanRedo] = useState(false);
-
-  // Expose setters for future command history integration
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const setCanUndo = _setCanUndo;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const setCanRedo = _setCanRedo;
-
-  const handleUndo = () => {
-    // TODO: Connect to command history context when available
-    console.log('Undo action triggered');
-  };
-
-  const handleRedo = () => {
-    // TODO: Connect to command history context when available
-    console.log('Redo action triggered');
-  };
 
   // Autosave state
   // TODO: Replace with actual autosave hook integration
@@ -191,6 +152,30 @@ export function Workspace({ children }: WorkspaceProps) {
 
     if (activeEditorType === EditorType.Player) {
       return <PlayerEditor projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Vfx) {
+      return <VfxEditor projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Audio) {
+      return <AudioEditor projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Timeline) {
+      return <TimelineEditor projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Script) {
+      return <ScriptEditor projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Preview) {
+      return <GamePreview projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Settings) {
+      return <SettingsEditor projectId={currentProject?.id || 'default'} />;
     }
 
     if (children) {
@@ -239,11 +224,6 @@ export function Workspace({ children }: WorkspaceProps) {
     });
   };
 
-  const handlePropertyChange = (key: string, value: string | number | boolean) => {
-    console.log('Property changed:', key, value);
-    // Handle property changes here
-  };
-
   return (
     <div data-testid="workspace" style={styles.workspace}>
       <Sidebar activeItem={activeNavItem} onItemClick={handleNavItemClick} />
@@ -270,8 +250,8 @@ export function Workspace({ children }: WorkspaceProps) {
           <div style={styles.statusRight}>
             <AutosaveIndicator status={autosaveStatus} lastSaveTime={lastSaveTime} />
             <UndoRedoButtons
-              onUndo={handleUndo}
-              onRedo={handleRedo}
+              onUndo={undo}
+              onRedo={redo}
               canUndo={canUndo}
               canRedo={canRedo}
             />
@@ -279,12 +259,6 @@ export function Workspace({ children }: WorkspaceProps) {
           </div>
         </div>
       </div>
-
-      <PropertiesPanel
-        selectedItem={selectedItem}
-        groups={propertyGroups}
-        onPropertyChange={handlePropertyChange}
-      />
     </div>
   );
 }

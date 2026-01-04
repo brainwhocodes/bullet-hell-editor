@@ -174,6 +174,11 @@ export function useCommandHistory(
       return
     }
 
+    // Guard for test environments where window may not have addEventListener
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+      return
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
       // Check for Cmd (Mac) or Ctrl (Windows/Linux)
       const isMod = event.metaKey || event.ctrlKey

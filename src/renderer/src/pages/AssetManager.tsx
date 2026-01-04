@@ -1,11 +1,16 @@
-import { useState, useCallback, useMemo, type CSSProperties } from 'react';
+import { useState, useCallback, useMemo, useEffect, type CSSProperties } from 'react';
 import { AssetCard, type Asset } from '../components/AssetCard';
 import { AssetDropZone } from '../components/AssetDropZone';
 import { AssetFilters, type AssetTypeFilter } from '../components/AssetFilters';
 import { TagInput } from '../components/TagInput';
+import assetService, { type Asset as ServiceAsset, AssetType } from '../services/AssetService';
 
 interface AssetWithTags extends Asset {
   tags: string[];
+}
+
+export interface AssetManagerProps {
+  projectId: string;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -134,18 +139,37 @@ const styles: Record<string, CSSProperties> = {
   },
 };
 
-// Mock data for demonstration
-const mockAssets: AssetWithTags[] = [
-  { id: '1', name: 'player_ship.png', type: 'sprite', tags: ['player', 'ship'] },
-  { id: '2', name: 'enemy_basic.png', type: 'sprite', tags: ['enemy', 'npc'] },
-  { id: '3', name: 'background_space.jpg', type: 'image', tags: ['background', 'space'] },
-  { id: '4', name: 'explosion.wav', type: 'audio', tags: ['sfx', 'explosion'] },
-  { id: '5', name: 'laser_shoot.mp3', type: 'audio', tags: ['sfx', 'weapon'] },
-  { id: '6', name: 'bullet_pattern.json', type: 'other', tags: ['data', 'patterns'] },
-];
+/**
+ * Converts a ServiceAsset type to the AssetWithTags format expected by the UI.
+ */
+function convertServiceAsset(asset: ServiceAsset): AssetWithTags {
+  // Map service asset type to component asset type
+  let uiType: Asset['type'] = 'other';
+  if (asset.type === AssetType.Sprite) {
+    uiType = 'sprite';
+  } else if (asset.type === AssetType.Audio) {
+    uiType = 'audio';
+  }
 
-export function AssetManager() {
-  const [assets, setAssets] = useState<AssetWithTags[]>(mockAssets);
+  return {
+    id: asset.id,
+    name: asset.name,
+    type: uiType,
+    tags: asset.tags || [],
+  };
+}
+
+export function AssetManager({ projectId }: AssetManagerProps) {
+  const [assets, setAssets] = useState<AssetWithTags[]>([]);
+
+  // Load assets from service on mount
+  useEffect(() => {
+    const loadAssets = async () => {
+      const loadedAssets = await assetService.getAssets(projectId);
+      setAssets(loadedAssets.map(convertServiceAsset));
+    };
+    loadAssets();
+  }, [projectId]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTypeFilter, setActiveTypeFilter] = useState<AssetTypeFilter>('all');
   const [selectedTagFilters, setSelectedTagFilters] = useState<string[]>([]);
