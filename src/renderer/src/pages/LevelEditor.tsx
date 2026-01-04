@@ -1,10 +1,22 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
-import type { Level, LevelConfig } from '../types/level'
+import type { Level, LevelConfig, LevelWave, EnemySpawn } from '../types/level'
 import type { LevelListItem } from '../components/LevelList'
 import { LevelList } from '../components/LevelList'
 import { LevelPreview } from '../components/LevelPreview'
 import { LevelConfigPanel } from '../components/LevelConfigPanel'
+import { WaveListPanel } from '../components/WaveListPanel'
+import { WaveConfigPanel } from '../components/WaveConfigPanel'
+import { WaveSpawnPanel } from '../components/WaveSpawnPanel'
 import levelService from '../services/LevelService'
+
+// Mock available enemies for now - will be replaced with actual enemy service
+const mockAvailableEnemies = [
+  { id: 'enemy-basic', name: 'Basic Enemy' },
+  { id: 'enemy-fast', name: 'Fast Runner' },
+  { id: 'enemy-tank', name: 'Tank' },
+  { id: 'enemy-shooter', name: 'Shooter' },
+  { id: 'enemy-bomber', name: 'Bomber' },
+]
 
 export interface LevelEditorProps {
   projectId: string
@@ -122,6 +134,14 @@ const styles: Record<string, CSSProperties> = {
     maxWidth: '400px',
     lineHeight: 1.6,
   },
+  waveEditorContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    height: '100%',
+    overflow: 'auto',
+    padding: '16px',
+  },
 }
 
 type EditorTab = 'overview' | 'waves' | 'spawns' | 'background'
@@ -200,6 +220,115 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
     // Could open spawn point editor or select it
   }, [])
 
+  // Wave handlers
+  const handleWaveAdd = useCallback(async () => {
+    if (!selectedLevel) return
+
+    const updated = await levelService.addWave(selectedLevel.id)
+    setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+    setSelectedLevel(updated)
+    setSelectedWaveIndex(updated.config.waves.length - 1)
+  }, [selectedLevel])
+
+  const handleWaveRemove = useCallback(
+    async (waveId: string) => {
+      if (!selectedLevel) return
+
+      const updated = await levelService.removeWave(selectedLevel.id, waveId)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+
+      // Adjust selected wave index if needed
+      if (selectedWaveIndex >= updated.config.waves.length) {
+        setSelectedWaveIndex(Math.max(0, updated.config.waves.length - 1))
+      }
+    },
+    [selectedLevel, selectedWaveIndex]
+  )
+
+  const handleWaveReorder = useCallback(
+    async (fromIndex: number, toIndex: number) => {
+      if (!selectedLevel) return
+
+      const waveIds = [...selectedLevel.config.waves.map((w) => w.id)]
+      const [removed] = waveIds.splice(fromIndex, 1)
+      waveIds.splice(toIndex, 0, removed)
+
+      const updated = await levelService.reorderWaves(selectedLevel.id, waveIds)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+
+      // Follow the selected wave
+      if (selectedWaveIndex === fromIndex) {
+        setSelectedWaveIndex(toIndex)
+      } else if (selectedWaveIndex > fromIndex && selectedWaveIndex <= toIndex) {
+        setSelectedWaveIndex(selectedWaveIndex - 1)
+      } else if (selectedWaveIndex < fromIndex && selectedWaveIndex >= toIndex) {
+        setSelectedWaveIndex(selectedWaveIndex + 1)
+      }
+    },
+    [selectedLevel, selectedWaveIndex]
+  )
+
+  const handleWaveChange = useCallback(
+    async (updates: Partial<LevelWave>) => {
+      if (!selectedLevel) return
+
+      const currentWave = selectedLevel.config.waves[selectedWaveIndex]
+      if (!currentWave) return
+
+      const updated = await levelService.updateWave(selectedLevel.id, currentWave.id, updates)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+    },
+    [selectedLevel, selectedWaveIndex]
+  )
+
+  // Spawn handlers
+  const handleSpawnAdd = useCallback(async () => {
+    if (!selectedLevel) return
+
+    const currentWave = selectedLevel.config.waves[selectedWaveIndex]
+    if (!currentWave) return
+
+    const updated = await levelService.addSpawn(selectedLevel.id, currentWave.id)
+    setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+    setSelectedLevel(updated)
+  }, [selectedLevel, selectedWaveIndex])
+
+  const handleSpawnRemove = useCallback(
+    async (spawnId: string) => {
+      if (!selectedLevel) return
+
+      const currentWave = selectedLevel.config.waves[selectedWaveIndex]
+      if (!currentWave) return
+
+      const updated = await levelService.removeSpawn(selectedLevel.id, currentWave.id, spawnId)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+    },
+    [selectedLevel, selectedWaveIndex]
+  )
+
+  const handleSpawnChange = useCallback(
+    async (spawnId: string, updates: Partial<EnemySpawn>) => {
+      if (!selectedLevel) return
+
+      const currentWave = selectedLevel.config.waves[selectedWaveIndex]
+      if (!currentWave) return
+
+      const updated = await levelService.updateSpawn(
+        selectedLevel.id,
+        currentWave.id,
+        spawnId,
+        updates
+      )
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+    },
+    [selectedLevel, selectedWaveIndex]
+  )
+
   const tabs: { id: EditorTab; label: string }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'waves', label: 'Waves' },
@@ -273,10 +402,48 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
 
               {/* Config Panel */}
               <div style={styles.configSection}>
-                <LevelConfigPanel
-                  level={selectedLevel.config}
-                  onConfigChange={handleConfigChange}
-                />
+                {activeTab === 'overview' && (
+                  <LevelConfigPanel
+                    level={selectedLevel.config}
+                    onConfigChange={handleConfigChange}
+                  />
+                )}
+                {activeTab === 'waves' && (
+                  <div style={styles.waveEditorContainer}>
+                    <WaveListPanel
+                      waves={selectedLevel.config.waves}
+                      selectedWaveIndex={selectedWaveIndex}
+                      onWaveSelect={setSelectedWaveIndex}
+                      onWaveAdd={handleWaveAdd}
+                      onWaveRemove={handleWaveRemove}
+                      onWaveReorder={handleWaveReorder}
+                    />
+                    <WaveConfigPanel
+                      wave={selectedLevel.config.waves[selectedWaveIndex] || null}
+                      onWaveChange={handleWaveChange}
+                    />
+                    <WaveSpawnPanel
+                      spawns={selectedLevel.config.waves[selectedWaveIndex]?.spawns || []}
+                      spawnPoints={selectedLevel.config.spawnPoints}
+                      availableEnemies={mockAvailableEnemies}
+                      onSpawnAdd={handleSpawnAdd}
+                      onSpawnRemove={handleSpawnRemove}
+                      onSpawnChange={handleSpawnChange}
+                    />
+                  </div>
+                )}
+                {activeTab === 'spawns' && (
+                  <LevelConfigPanel
+                    level={selectedLevel.config}
+                    onConfigChange={handleConfigChange}
+                  />
+                )}
+                {activeTab === 'background' && (
+                  <LevelConfigPanel
+                    level={selectedLevel.config}
+                    onConfigChange={handleConfigChange}
+                  />
+                )}
               </div>
             </div>
           </>
