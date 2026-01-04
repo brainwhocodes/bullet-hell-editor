@@ -7,6 +7,7 @@ import { UndoRedoButtons } from '../components/UndoRedoButtons';
 import { AutosaveIndicator } from '../components/AutosaveIndicator';
 import { AssetManager } from './AssetManager';
 import { PatternEditor } from './PatternEditor';
+import { EnemyEditor } from './EnemyEditor';
 
 export interface ProjectData {
   id: string;
@@ -171,6 +172,10 @@ export function Workspace({ children }: WorkspaceProps) {
 
     if (activeEditorType === EditorType.Pattern) {
       return <PatternEditor />;
+    }
+
+    if (activeEditorType === EditorType.Enemy) {
+      return <EnemyEditor />;
     }
 
     if (children) {
