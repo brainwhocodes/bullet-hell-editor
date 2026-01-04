@@ -4,7 +4,8 @@ import { EnemyPreview } from '../components/EnemyPreview'
 import { EnemyConfigPanel } from '../components/EnemyConfigPanel'
 import { HitboxConfigPanel } from '../components/HitboxConfigPanel'
 import { PatternAssignmentPanel } from '../components/PatternAssignmentPanel'
-import type { EnemyConfig, HitboxConfig, PatternAssignment } from '../types/enemy'
+import { MovementConfigPanel } from '../components/MovementConfigPanel'
+import type { EnemyConfig, HitboxConfig, PatternAssignment, MovementConfig } from '../types/enemy'
 import { createDefaultEnemyConfig } from '../types/enemy'
 
 // Extended enemy type with full config
@@ -223,8 +224,8 @@ export function EnemyEditor() {
     initialEnemies[0]?.id ?? null
   )
   const [nameInputFocused, setNameInputFocused] = useState(false)
-  const [activeTab, setActiveTab] = useState<'properties' | 'hitbox' | 'patterns'>('properties')
-  const [hoveredTab, setHoveredTab] = useState<'properties' | 'hitbox' | 'patterns' | null>(null)
+  const [activeTab, setActiveTab] = useState<'properties' | 'hitbox' | 'movement' | 'patterns'>('properties')
+  const [hoveredTab, setHoveredTab] = useState<'properties' | 'hitbox' | 'movement' | 'patterns' | null>(null)
 
   const selectedEnemy = enemies.find((e) => e.id === selectedEnemyId) ?? null
 
@@ -344,6 +345,26 @@ export function EnemyEditor() {
     [selectedEnemyId]
   )
 
+  const handleMovementUpdate = useCallback(
+    (updates: Partial<MovementConfig>) => {
+      if (!selectedEnemyId) return
+
+      setEnemies((prev) =>
+        prev.map((e) => {
+          if (e.id !== selectedEnemyId) return e
+          return {
+            ...e,
+            config: {
+              ...e.config,
+              movement: { ...e.config.movement, ...updates },
+            },
+          }
+        })
+      )
+    },
+    [selectedEnemyId]
+  )
+
   return (
     <div data-testid="enemy-editor" style={styles.container}>
       <div style={styles.leftPanel}>
@@ -429,6 +450,22 @@ export function EnemyEditor() {
               </button>
               <button
                 type="button"
+                data-testid="movement-tab"
+                style={{
+                  ...styles.tab,
+                  ...(activeTab === 'movement' ? styles.tabActive : {}),
+                  ...(hoveredTab === 'movement' && activeTab !== 'movement'
+                    ? styles.tabHover
+                    : {}),
+                }}
+                onClick={() => setActiveTab('movement')}
+                onMouseEnter={() => setHoveredTab('movement')}
+                onMouseLeave={() => setHoveredTab(null)}
+              >
+                Movement
+              </button>
+              <button
+                type="button"
                 data-testid="patterns-tab"
                 style={{
                   ...styles.tab,
@@ -457,6 +494,13 @@ export function EnemyEditor() {
                 <HitboxConfigPanel
                   config={selectedEnemy.config.hitbox}
                   onConfigChange={handleHitboxUpdate}
+                  disabled={!selectedEnemy}
+                />
+              )}
+              {activeTab === 'movement' && (
+                <MovementConfigPanel
+                  config={selectedEnemy.config.movement}
+                  onConfigChange={handleMovementUpdate}
                   disabled={!selectedEnemy}
                 />
               )}

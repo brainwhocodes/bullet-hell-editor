@@ -340,4 +340,132 @@ test.describe('Enemy Editor', () => {
     // Should no longer show pattern assignment
     await expect(page.locator('[data-testid="pattern-assignment-0"]')).not.toBeVisible()
   })
+
+  // Movement Configuration Tests
+  test('should display movement tab', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+
+    // Should show movement tab
+    await expect(page.locator('[data-testid="movement-tab"]')).toBeVisible()
+  })
+
+  test('should display movement config panel when clicking movement tab', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+
+    // Click movement tab
+    await page.click('[data-testid="movement-tab"]')
+
+    // Should show movement config panel
+    await expect(page.locator('[data-testid="movement-config-panel"]')).toBeVisible()
+  })
+
+  test('should display movement type selector', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Should show type selector
+    const typeSelect = page.locator('[data-testid="movement-type-select"]')
+    await expect(typeSelect).toBeVisible()
+    await expect(typeSelect.locator('option')).toHaveCount(6)
+  })
+
+  test('should display movement preview canvas', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Should show preview canvas
+    await expect(page.locator('[data-testid="movement-preview-canvas"]')).toBeVisible()
+  })
+
+  test('should show speed input for non-static movement types', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to linear movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'linear')
+
+    // Should show speed input
+    await expect(page.locator('[data-testid="movement-speed-input"]')).toBeVisible()
+  })
+
+  test('should show angle input for linear movement', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to linear movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'linear')
+
+    // Should show angle input
+    await expect(page.locator('[data-testid="initial-angle-input"]')).toBeVisible()
+  })
+
+  test('should show waypoint controls for patrol movement', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to patrol movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'patrol')
+
+    // Should show add waypoint button
+    await expect(page.locator('[data-testid="add-waypoint-button"]')).toBeVisible()
+  })
+
+  test('should add waypoint when clicking add waypoint button', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to patrol movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'patrol')
+
+    // Add waypoint
+    await page.click('[data-testid="add-waypoint-button"]')
+
+    // Should show waypoint
+    await expect(page.locator('[data-testid="waypoint-0"]')).toBeVisible()
+  })
+
+  test('should show follow strength for follow movement', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to follow movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'follow')
+
+    // Should show follow strength input
+    await expect(page.locator('[data-testid="follow-strength-input"]')).toBeVisible()
+  })
+
+  test('should show orbit parameters for orbit movement', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to orbit movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'orbit')
+
+    // Should show orbit parameters
+    await expect(page.locator('[data-testid="orbit-radius-input"]')).toBeVisible()
+    await expect(page.locator('[data-testid="orbit-speed-input"]')).toBeVisible()
+  })
+
+  test('should show face direction checkbox', async ({ page }) => {
+    // Select first enemy
+    await page.locator('[data-testid^="enemy-item-"]').first().click()
+    await page.click('[data-testid="movement-tab"]')
+
+    // Change to linear movement
+    await page.selectOption('[data-testid="movement-type-select"]', 'linear')
+
+    // Should show face direction checkbox
+    await expect(page.locator('[data-testid="face-direction-checkbox"]')).toBeVisible()
+  })
 })
