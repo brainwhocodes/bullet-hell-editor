@@ -25,6 +25,12 @@ export const IPC_CHANNELS = {
   MENU_OPEN: 'menu-open',
   /** Menu action: Save file */
   MENU_SAVE: 'menu-save',
+  /** Copy a file from source to destination */
+  COPY_FILE: 'copy-file',
+  /** Get file metadata (size, modified date, mime type) */
+  GET_FILE_METADATA: 'get-file-metadata',
+  /** Delete a file from the filesystem */
+  DELETE_FILE: 'delete-file',
 } as const
 
 /** Type representing valid IPC channel names */

@@ -39,9 +39,9 @@ describe('IPC Channel Constants', () => {
       expect(IPC_CHANNELS.MENU_SAVE).toBe('menu-save')
     })
 
-    it('should have exactly 11 channel definitions', () => {
+    it('should have exactly 14 channel definitions', () => {
       const channelCount = Object.keys(IPC_CHANNELS).length
-      expect(channelCount).toBe(11)
+      expect(channelCount).toBe(14)
     })
 
     it('should use kebab-case for all channel names', () => {

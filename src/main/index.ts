@@ -1,6 +1,7 @@
 import { app, BrowserWindow, ipcMain, dialog, Menu, shell } from 'electron'
 import { join } from 'path'
-import { mkdirSync, existsSync, writeFileSync, readFileSync } from 'fs'
+import { mkdirSync, existsSync, writeFileSync, readFileSync, copyFileSync, unlinkSync, statSync } from 'fs'
+import { extname } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 
 let mainWindow: BrowserWindow | null = null
@@ -193,6 +194,45 @@ function setupIpcHandlers(): void {
     }
     const result = await dialog.showSaveDialog(mainWindow!, { ...defaultOptions, ...options })
     return result
+  })
+
+  ipcMain.handle('copy-file', (_event, sourcePath: string, destPath: string) => {
+    copyFileSync(sourcePath, destPath)
+  })
+
+  ipcMain.handle('get-file-metadata', (_event, filePath: string) => {
+    const stats = statSync(filePath)
+    const ext = extname(filePath).toLowerCase()
+
+    // Map common extensions to MIME types
+    const mimeTypes: Record<string, string> = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp',
+      '.svg': 'image/svg+xml',
+      '.bmp': 'image/bmp',
+      '.mp3': 'audio/mpeg',
+      '.wav': 'audio/wav',
+      '.ogg': 'audio/ogg',
+      '.flac': 'audio/flac',
+      '.m4a': 'audio/mp4',
+      '.glsl': 'text/plain',
+      '.vert': 'text/plain',
+      '.frag': 'text/plain',
+      '.shader': 'text/plain',
+    }
+
+    return {
+      size: stats.size,
+      modifiedAt: stats.mtime.getTime(),
+      mimeType: mimeTypes[ext] || 'application/octet-stream',
+    }
+  })
+
+  ipcMain.handle('delete-file', (_event, filePath: string) => {
+    unlinkSync(filePath)
   })
 }
 

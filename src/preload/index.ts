@@ -32,6 +32,12 @@ export interface ProjectJsonData {
   version: string;
 }
 
+export interface FileMetadata {
+  size: number;
+  modifiedAt: number;
+  mimeType: string;
+}
+
 export interface ElectronAPI {
   getAppVersion: () => Promise<string>;
   getUserDataPath: () => Promise<string>;
@@ -41,6 +47,9 @@ export interface ElectronAPI {
   readJsonFile: <T = unknown>(filePath: string) => Promise<T>;
   showOpenDialog: (options: OpenDialogOptions) => Promise<OpenDialogResult>;
   showSaveDialog: (options: SaveDialogOptions) => Promise<SaveDialogResult>;
+  copyFile: (sourcePath: string, destPath: string) => Promise<void>;
+  getFileMetadata: (filePath: string) => Promise<FileMetadata>;
+  deleteFile: (filePath: string) => Promise<void>;
   onMenuNew: (callback: () => void) => void;
   onMenuOpen: (callback: (filePath: string) => void) => void;
   onMenuSave: (callback: () => void) => void;
@@ -77,6 +86,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   showSaveDialog: (options: SaveDialogOptions): Promise<SaveDialogResult> => {
     return ipcRenderer.invoke('show-save-dialog', options);
+  },
+
+  copyFile: (sourcePath: string, destPath: string): Promise<void> => {
+    return ipcRenderer.invoke('copy-file', sourcePath, destPath);
+  },
+
+  getFileMetadata: (filePath: string): Promise<FileMetadata> => {
+    return ipcRenderer.invoke('get-file-metadata', filePath);
+  },
+
+  deleteFile: (filePath: string): Promise<void> => {
+    return ipcRenderer.invoke('delete-file', filePath);
   },
 
   onMenuNew: (callback: () => void): void => {

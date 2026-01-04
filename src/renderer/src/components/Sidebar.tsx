@@ -1,9 +1,11 @@
 import { useState, type CSSProperties } from 'react';
+import { EditorType } from '../context/ProjectContext';
 
 interface NavItem {
   id: string;
   label: string;
   testId: string;
+  editorType?: EditorType;
 }
 
 interface NavSection {
@@ -14,7 +16,7 @@ interface NavSection {
 
 interface SidebarProps {
   activeItem?: string;
-  onItemClick?: (itemId: string) => void;
+  onItemClick?: (itemId: string, editorType?: EditorType) => void;
 }
 
 const navSections: NavSection[] = [
@@ -22,20 +24,20 @@ const navSections: NavSection[] = [
     id: 'game',
     label: 'Game',
     items: [
-      { id: 'levels', label: 'Levels', testId: 'sidebar-nav-levels' },
-      { id: 'enemies', label: 'Enemies', testId: 'sidebar-nav-enemies' },
-      { id: 'patterns', label: 'Patterns', testId: 'sidebar-nav-patterns' },
-      { id: 'bosses', label: 'Bosses', testId: 'sidebar-nav-bosses' },
-      { id: 'player', label: 'Player', testId: 'sidebar-nav-player' },
+      { id: 'levels', label: 'Levels', testId: 'sidebar-nav-levels', editorType: EditorType.Level },
+      { id: 'enemies', label: 'Enemies', testId: 'sidebar-nav-enemies', editorType: EditorType.Enemy },
+      { id: 'patterns', label: 'Patterns', testId: 'sidebar-nav-patterns', editorType: EditorType.Pattern },
+      { id: 'bosses', label: 'Bosses', testId: 'sidebar-nav-bosses', editorType: EditorType.Boss },
+      { id: 'player', label: 'Player', testId: 'sidebar-nav-player', editorType: EditorType.Player },
     ],
   },
   {
-    id: 'assets',
+    id: 'resources',
     label: 'Resources',
     items: [
-      { id: 'vfx', label: 'VFX', testId: 'sidebar-nav-vfx' },
-      { id: 'audio', label: 'Audio', testId: 'sidebar-nav-audio' },
-      { id: 'assets', label: 'Assets', testId: 'sidebar-nav-assets' },
+      { id: 'vfx', label: 'VFX', testId: 'sidebar-nav-vfx', editorType: EditorType.Vfx },
+      { id: 'audio', label: 'Audio', testId: 'sidebar-nav-audio', editorType: EditorType.Audio },
+      { id: 'assets', label: 'Assets', testId: 'sidebar-nav-assets', editorType: EditorType.Asset },
     ],
   },
 ];
@@ -135,8 +137,8 @@ export function Sidebar({ activeItem, onItemClick }: SidebarProps) {
     });
   };
 
-  const handleItemClick = (itemId: string) => {
-    onItemClick?.(itemId);
+  const handleItemClick = (itemId: string, editorType?: EditorType) => {
+    onItemClick?.(itemId, editorType);
   };
 
   return (
@@ -188,14 +190,14 @@ export function Sidebar({ activeItem, onItemClick }: SidebarProps) {
                           ...(isHovered ? styles.navItemHover : {}),
                           ...(isActive ? styles.navItemActive : {}),
                         }}
-                        onClick={() => handleItemClick(item.id)}
+                        onClick={() => handleItemClick(item.id, item.editorType)}
                         onMouseEnter={() => setHoveredItem(item.id)}
                         onMouseLeave={() => setHoveredItem(null)}
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
-                            handleItemClick(item.id);
+                            handleItemClick(item.id, item.editorType);
                           }
                         }}
                       >

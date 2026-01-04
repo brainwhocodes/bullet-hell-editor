@@ -95,6 +95,92 @@ export interface ProjectTable {
 }
 
 /**
+ * Asset table schema.
+ *
+ * Represents an asset (sprite, audio, shader) belonging to a project.
+ * Assets are linked to projects via project_id foreign key.
+ *
+ * SQLite column types:
+ * - id: TEXT (Primary Key)
+ * - project_id: TEXT (Foreign Key -> projects.id)
+ * - name: TEXT
+ * - type: TEXT ('sprite' | 'audio' | 'shader')
+ * - path: TEXT
+ * - metadata: TEXT (nullable, JSON string)
+ * - tags: TEXT (nullable, JSON array string)
+ * - created_at: INTEGER (Unix timestamp)
+ *
+ * @example
+ * ```typescript
+ * // Inserting a new asset
+ * await db.insertInto('assets')
+ *   .values({
+ *     id: 'uuid-here',
+ *     project_id: 'project-uuid',
+ *     name: 'player_sprite',
+ *     type: 'sprite',
+ *     path: '/assets/sprites/player.png',
+ *     metadata: JSON.stringify({ width: 64, height: 64 }),
+ *     tags: JSON.stringify(['player', 'character']),
+ *     created_at: Date.now(),
+ *   })
+ *   .execute();
+ * ```
+ */
+export interface AssetTable {
+  /**
+   * Unique identifier for the asset.
+   * TEXT type in SQLite, typically a UUID.
+   */
+  id: string;
+
+  /**
+   * Reference to the project this asset belongs to.
+   * TEXT type in SQLite, foreign key to projects.id.
+   */
+  project_id: string;
+
+  /**
+   * Human-readable name of the asset.
+   * TEXT type in SQLite.
+   */
+  name: string;
+
+  /**
+   * Type of the asset.
+   * TEXT type in SQLite.
+   * Valid values: 'sprite', 'audio', 'shader'.
+   */
+  type: 'sprite' | 'audio' | 'shader';
+
+  /**
+   * File system path to the asset file.
+   * TEXT type in SQLite.
+   */
+  path: string;
+
+  /**
+   * Optional JSON metadata for the asset.
+   * TEXT type in SQLite, nullable.
+   * Store as JSON.stringify() and parse with JSON.parse().
+   */
+  metadata: string | null;
+
+  /**
+   * Optional JSON array of tags for categorization.
+   * TEXT type in SQLite, nullable.
+   * Store as JSON.stringify() and parse with JSON.parse().
+   */
+  tags: string | null;
+
+  /**
+   * Unix timestamp when the asset was created.
+   * INTEGER type in SQLite.
+   */
+  created_at: number;
+}
+
+/**
  * Main database interface for Kysely.
  *
  * Maps table names to their corresponding TypeScript interfaces.
@@ -123,4 +209,9 @@ export interface Database {
    * The project table containing all bullet hell game projects.
    */
   project: ProjectTable;
+
+  /**
+   * The assets table containing all project assets (sprites, audio, shaders).
+   */
+  assets: AssetTable;
 }

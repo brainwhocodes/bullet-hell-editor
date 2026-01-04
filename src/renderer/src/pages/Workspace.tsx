@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { useProject } from '../context/ProjectContext';
+import { useProject, EditorType } from '../context/ProjectContext';
 import { Sidebar } from '../components/Sidebar';
 import { EditorTabs, type EditorTab } from '../components/EditorTabs';
 import { PropertiesPanel, type PropertyGroup } from '../components/PropertiesPanel';
+import { AssetManager } from './AssetManager';
 
 export interface ProjectData {
   id: string;
@@ -120,6 +121,7 @@ const samplePropertyGroups: PropertyGroup[] = [
 export function Workspace({ children }: WorkspaceProps) {
   const { currentProject } = useProject();
   const [activeNavItem, setActiveNavItem] = useState<string>('levels');
+  const [activeEditorType, setActiveEditorType] = useState<EditorType | null>(EditorType.Level);
   const [tabs, setTabs] = useState<EditorTab[]>(sampleTabs);
   const [activeTabId, setActiveTabId] = useState<string>(sampleTabs[0]?.id || '');
   const [selectedItem] = useState<{ type: string; name: string } | undefined>({
@@ -128,8 +130,43 @@ export function Workspace({ children }: WorkspaceProps) {
   });
   const [propertyGroups] = useState<PropertyGroup[]>(samplePropertyGroups);
 
-  const handleNavItemClick = (itemId: string) => {
+  const handleNavItemClick = (itemId: string, editorType?: EditorType) => {
     setActiveNavItem(itemId);
+    setActiveEditorType(editorType ?? null);
+  };
+
+  const renderEditorContent = () => {
+    if (activeEditorType === EditorType.Asset) {
+      return <AssetManager />;
+    }
+
+    if (children) {
+      return children;
+    }
+
+    if (tabs.length === 0) {
+      return (
+        <div style={styles.emptyEditor}>
+          <div style={styles.emptyIcon}>&#9997;</div>
+          <div style={styles.emptyTitle}>No editors open</div>
+          <div style={styles.emptyDescription}>
+            Select an item from the sidebar to start editing
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div style={styles.emptyEditor}>
+        <div style={styles.emptyIcon}>&#128196;</div>
+        <div style={styles.emptyTitle}>
+          {tabs.find((t) => t.id === activeTabId)?.title || 'Editor'}
+        </div>
+        <div style={styles.emptyDescription}>
+          Editor content will appear here
+        </div>
+      </div>
+    );
   };
 
   const handleTabClick = (tabId: string) => {
@@ -168,27 +205,7 @@ export function Workspace({ children }: WorkspaceProps) {
           />
 
           <div style={styles.editorContent}>
-            {children ? (
-              children
-            ) : tabs.length === 0 ? (
-              <div style={styles.emptyEditor}>
-                <div style={styles.emptyIcon}>&#9997;</div>
-                <div style={styles.emptyTitle}>No editors open</div>
-                <div style={styles.emptyDescription}>
-                  Select an item from the sidebar to start editing
-                </div>
-              </div>
-            ) : (
-              <div style={styles.emptyEditor}>
-                <div style={styles.emptyIcon}>&#128196;</div>
-                <div style={styles.emptyTitle}>
-                  {tabs.find((t) => t.id === activeTabId)?.title || 'Editor'}
-                </div>
-                <div style={styles.emptyDescription}>
-                  Editor content will appear here
-                </div>
-              </div>
-            )}
+            {renderEditorContent()}
           </div>
         </div>
 
