@@ -519,4 +519,103 @@ test.describe('Pattern Editor', () => {
     const pointConfig = page.getByTestId('symmetry-point-config')
     await expect(pointConfig).toBeVisible({ timeout: 5000 })
   })
+
+  test('preview canvas is visible when pattern is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for preview canvas
+    const previewCanvas = page.getByTestId('preview-canvas')
+    await expect(previewCanvas).toBeVisible({ timeout: 5000 })
+  })
+
+  test('preview controls are visible when pattern is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for preview controls
+    const previewControls = page.getByTestId('preview-controls')
+    await expect(previewControls).toBeVisible({ timeout: 5000 })
+  })
+
+  test('preview play button is visible and clickable', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for play button
+    const playButton = page.getByTestId('preview-play-button')
+    await expect(playButton).toBeVisible({ timeout: 5000 })
+
+    // Click play button
+    await playButton.click()
+    await page.waitForTimeout(300)
+
+    // Button should still be visible (now showing pause)
+    await expect(playButton).toBeVisible()
+  })
+
+  test('preview reset button is visible', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for reset button
+    const resetButton = page.getByTestId('preview-reset-button')
+    await expect(resetButton).toBeVisible({ timeout: 5000 })
+  })
+
+  test('preview time display shows elapsed time', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for time display
+    const timeDisplay = page.getByTestId('preview-time-display')
+    await expect(timeDisplay).toBeVisible({ timeout: 5000 })
+
+    // Should show 0.00s initially
+    const text = await timeDisplay.textContent()
+    expect(text).toContain('0')
+  })
+
+  test('preview bullet count display is visible', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for bullet count
+    const bulletCount = page.getByTestId('preview-bullet-count')
+    await expect(bulletCount).toBeVisible({ timeout: 5000 })
+  })
+
+  test('preview speed select is visible and has options', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for speed select
+    const speedSelect = page.getByTestId('preview-speed-select')
+    await expect(speedSelect).toBeVisible({ timeout: 5000 })
+
+    // Check that default value is 1x
+    const value = await speedSelect.inputValue()
+    expect(value).toBe('1')
+  })
 })

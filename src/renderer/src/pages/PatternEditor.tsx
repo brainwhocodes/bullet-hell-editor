@@ -602,6 +602,7 @@ export function PatternEditor() {
           <PatternCanvas
             patternName={selectedPattern?.name}
             patternId={selectedPattern?.id}
+            patternData={patternData}
           />
         </div>
       </div>
