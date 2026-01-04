@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
-import type { Boss, BossConfig } from '../types/boss'
+import type { Boss, BossConfig, BossPhaseConfig } from '../types/boss'
 import type { BossListItem } from '../components/BossList'
 import { BossList } from '../components/BossList'
 import { BossPreview } from '../components/BossPreview'
 import { BossConfigPanel } from '../components/BossConfigPanel'
+import { PhaseListPanel } from '../components/PhaseListPanel'
+import { PhaseConfigPanel } from '../components/PhaseConfigPanel'
 import bossService from '../services/BossService'
 
 export interface BossEditorProps {
@@ -148,6 +150,13 @@ const styles: Record<string, CSSProperties> = {
     maxWidth: '400px',
     lineHeight: 1.6,
   },
+  phaseEditorContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '16px',
+    height: '100%',
+    overflow: 'auto',
+  },
 }
 
 type EditorTab = 'properties' | 'phases' | 'hitbox'
@@ -220,6 +229,79 @@ export function BossEditor({ projectId }: BossEditorProps) {
     [selectedBoss]
   )
 
+  const handlePhaseAdd = useCallback(async () => {
+    if (!selectedBoss) return
+
+    const updated = await bossService.addPhase(selectedBoss.id)
+    setBosses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
+    setSelectedBoss(updated)
+    setSelectedPhaseIndex(updated.config.phases.length - 1)
+  }, [selectedBoss])
+
+  const handlePhaseRemove = useCallback(
+    async (phaseId: string) => {
+      if (!selectedBoss) return
+
+      const updated = await bossService.removePhase(selectedBoss.id, phaseId)
+      setBosses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
+      setSelectedBoss(updated)
+
+      // Adjust selected phase index if needed
+      if (selectedPhaseIndex >= updated.config.phases.length) {
+        setSelectedPhaseIndex(Math.max(0, updated.config.phases.length - 1))
+      }
+    },
+    [selectedBoss, selectedPhaseIndex]
+  )
+
+  const handlePhaseReorder = useCallback(
+    async (fromIndex: number, toIndex: number) => {
+      if (!selectedBoss) return
+
+      // Reorder phases locally first for immediate feedback
+      const phases = [...selectedBoss.config.phases]
+      const [removed] = phases.splice(fromIndex, 1)
+      phases.splice(toIndex, 0, removed)
+
+      // Renumber phases
+      const renumberedPhases = phases.map((phase, index) => ({
+        ...phase,
+        phaseNumber: index + 1,
+      }))
+
+      const updated = await bossService.updateBossConfig(selectedBoss.id, {
+        phases: renumberedPhases,
+      })
+
+      setBosses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
+      setSelectedBoss(updated)
+
+      // Update selected phase index to follow the moved phase
+      if (selectedPhaseIndex === fromIndex) {
+        setSelectedPhaseIndex(toIndex)
+      } else if (selectedPhaseIndex > fromIndex && selectedPhaseIndex <= toIndex) {
+        setSelectedPhaseIndex(selectedPhaseIndex - 1)
+      } else if (selectedPhaseIndex < fromIndex && selectedPhaseIndex >= toIndex) {
+        setSelectedPhaseIndex(selectedPhaseIndex + 1)
+      }
+    },
+    [selectedBoss, selectedPhaseIndex]
+  )
+
+  const handlePhaseChange = useCallback(
+    async (updates: Partial<BossPhaseConfig>) => {
+      if (!selectedBoss) return
+
+      const currentPhase = selectedBoss.config.phases[selectedPhaseIndex]
+      if (!currentPhase) return
+
+      const updated = await bossService.updatePhase(selectedBoss.id, currentPhase.id, updates)
+      setBosses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
+      setSelectedBoss(updated)
+    },
+    [selectedBoss, selectedPhaseIndex]
+  )
+
   const tabs: { id: EditorTab; label: string }[] = [
     { id: 'properties', label: 'Properties' },
     { id: 'phases', label: 'Phases' },
@@ -277,27 +359,6 @@ export function BossEditor({ projectId }: BossEditorProps) {
               ))}
             </div>
 
-            {/* Phase Selector (for phases tab) */}
-            {activeTab === 'phases' && selectedBoss.config.phases.length > 0 && (
-              <div style={styles.phaseSelector}>
-                <span style={styles.phaseSelectorLabel}>Phase:</span>
-                {selectedBoss.config.phases.map((phase, index) => (
-                  <button
-                    key={phase.id}
-                    type="button"
-                    data-testid={`phase-button-${index}`}
-                    style={{
-                      ...styles.phaseButton,
-                      ...(selectedPhaseIndex === index ? styles.phaseButtonActive : {}),
-                    }}
-                    onClick={() => setSelectedPhaseIndex(index)}
-                  >
-                    {phase.name}
-                  </button>
-                ))}
-              </div>
-            )}
-
             {/* Content Area */}
             <div style={styles.contentArea}>
               {/* Preview Section */}
@@ -310,12 +371,36 @@ export function BossEditor({ projectId }: BossEditorProps) {
                 />
               </div>
 
-              {/* Config Panel */}
+              {/* Config Panel - changes based on active tab */}
               <div style={styles.configSection}>
-                <BossConfigPanel
-                  boss={selectedBoss.config}
-                  onConfigChange={handleConfigChange}
-                />
+                {activeTab === 'properties' && (
+                  <BossConfigPanel
+                    boss={selectedBoss.config}
+                    onConfigChange={handleConfigChange}
+                  />
+                )}
+                {activeTab === 'phases' && (
+                  <div style={styles.phaseEditorContainer}>
+                    <PhaseListPanel
+                      phases={selectedBoss.config.phases}
+                      selectedPhaseIndex={selectedPhaseIndex}
+                      onPhaseSelect={setSelectedPhaseIndex}
+                      onPhaseAdd={handlePhaseAdd}
+                      onPhaseRemove={handlePhaseRemove}
+                      onPhaseReorder={handlePhaseReorder}
+                    />
+                    <PhaseConfigPanel
+                      phase={selectedBoss.config.phases[selectedPhaseIndex] || null}
+                      onPhaseChange={handlePhaseChange}
+                    />
+                  </div>
+                )}
+                {activeTab === 'hitbox' && (
+                  <BossConfigPanel
+                    boss={selectedBoss.config}
+                    onConfigChange={handleConfigChange}
+                  />
+                )}
               </div>
             </div>
           </>
