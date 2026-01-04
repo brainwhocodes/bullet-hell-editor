@@ -4,6 +4,7 @@ import { Sidebar } from '../components/Sidebar';
 import { EditorTabs, type EditorTab } from '../components/EditorTabs';
 import { PropertiesPanel, type PropertyGroup } from '../components/PropertiesPanel';
 import { UndoRedoButtons } from '../components/UndoRedoButtons';
+import { AutosaveIndicator } from '../components/AutosaveIndicator';
 import { AssetManager } from './AssetManager';
 
 export interface ProjectData {
@@ -152,6 +153,11 @@ export function Workspace({ children }: WorkspaceProps) {
     console.log('Redo action triggered');
   };
 
+  // Autosave state
+  // TODO: Replace with actual autosave hook integration
+  const [autosaveStatus] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
+  const [lastSaveTime] = useState<Date | undefined>(new Date());
+
   const handleNavItemClick = (itemId: string, editorType?: EditorType) => {
     setActiveNavItem(itemId);
     setActiveEditorType(editorType ?? null);
@@ -237,6 +243,7 @@ export function Workspace({ children }: WorkspaceProps) {
             <span>{activeNavItem}</span>
           </div>
           <div style={styles.statusRight}>
+            <AutosaveIndicator status={autosaveStatus} lastSaveTime={lastSaveTime} />
             <UndoRedoButtons
               onUndo={handleUndo}
               onRedo={handleRedo}

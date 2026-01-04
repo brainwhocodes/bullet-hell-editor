@@ -91,4 +91,33 @@ test.describe('Workspace', () => {
     const redoButton = page.getByTestId('redo-button')
     await expect(redoButton).toBeVisible()
   })
+
+  test('workspace shows autosave indicator', async () => {
+    // Add a mock project to localStorage
+    await page.evaluate(() => {
+      const mockProject = {
+        id: 'test-project-autosave',
+        name: 'Test Project Autosave',
+        path: '/tmp/bullet-editor-test-project',
+        created_at: Date.now(),
+        updated_at: Date.now(),
+      }
+      localStorage.setItem('bullet-editor-projects', JSON.stringify([mockProject]))
+    })
+
+    await page.reload()
+    await page.waitForLoadState('domcontentloaded')
+
+    // Click on the project to open workspace
+    const projectItem = page.getByTestId('project-item-test-project-autosave')
+    await expect(projectItem).toBeVisible()
+    await projectItem.click()
+
+    // Wait for workspace
+    await page.waitForSelector('[data-testid="workspace"]', { timeout: 10000 })
+
+    // Check for autosave indicator
+    const autosaveIndicator = page.getByTestId('autosave-indicator')
+    await expect(autosaveIndicator).toBeVisible()
+  })
 })
