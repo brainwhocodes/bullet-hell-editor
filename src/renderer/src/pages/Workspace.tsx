@@ -10,6 +10,7 @@ import { PatternEditor } from './PatternEditor';
 import { EnemyEditor } from './EnemyEditor';
 import { BossEditor } from './BossEditor';
 import { LevelEditor } from './LevelEditor';
+import { PlayerEditor } from './PlayerEditor';
 
 export interface ProjectData {
   id: string;
@@ -186,6 +187,10 @@ export function Workspace({ children }: WorkspaceProps) {
 
     if (activeEditorType === EditorType.Level) {
       return <LevelEditor projectId={currentProject?.id || 'default'} />;
+    }
+
+    if (activeEditorType === EditorType.Player) {
+      return <PlayerEditor projectId={currentProject?.id || 'default'} />;
     }
 
     if (children) {
