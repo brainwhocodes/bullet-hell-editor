@@ -1,12 +1,23 @@
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import type { Boss, BossConfig, BossPhaseConfig } from '../types/boss'
+import type { PatternAssignment } from '../types/enemy'
 import type { BossListItem } from '../components/BossList'
 import { BossList } from '../components/BossList'
 import { BossPreview } from '../components/BossPreview'
 import { BossConfigPanel } from '../components/BossConfigPanel'
 import { PhaseListPanel } from '../components/PhaseListPanel'
 import { PhaseConfigPanel } from '../components/PhaseConfigPanel'
+import { PhasePatternPanel } from '../components/PhasePatternPanel'
 import bossService from '../services/BossService'
+
+// Mock available patterns for now - will be replaced with actual pattern service
+const mockAvailablePatterns = [
+  { id: 'spiral-1', name: 'Spiral Shot' },
+  { id: 'burst-1', name: 'Radial Burst' },
+  { id: 'aimed-1', name: 'Aimed Shot' },
+  { id: 'wave-1', name: 'Wave Pattern' },
+  { id: 'random-1', name: 'Random Spray' },
+]
 
 export interface BossEditorProps {
   projectId: string
@@ -302,6 +313,20 @@ export function BossEditor({ projectId }: BossEditorProps) {
     [selectedBoss, selectedPhaseIndex]
   )
 
+  const handlePhasePatternsChange = useCallback(
+    async (patterns: PatternAssignment[]) => {
+      if (!selectedBoss) return
+
+      const currentPhase = selectedBoss.config.phases[selectedPhaseIndex]
+      if (!currentPhase) return
+
+      const updated = await bossService.updatePhase(selectedBoss.id, currentPhase.id, { patterns })
+      setBosses((prev) => prev.map((b) => (b.id === updated.id ? updated : b)))
+      setSelectedBoss(updated)
+    },
+    [selectedBoss, selectedPhaseIndex]
+  )
+
   const tabs: { id: EditorTab; label: string }[] = [
     { id: 'properties', label: 'Properties' },
     { id: 'phases', label: 'Phases' },
@@ -392,6 +417,11 @@ export function BossEditor({ projectId }: BossEditorProps) {
                     <PhaseConfigPanel
                       phase={selectedBoss.config.phases[selectedPhaseIndex] || null}
                       onPhaseChange={handlePhaseChange}
+                    />
+                    <PhasePatternPanel
+                      patterns={selectedBoss.config.phases[selectedPhaseIndex]?.patterns || []}
+                      availablePatterns={mockAvailablePatterns}
+                      onPatternsChange={handlePhasePatternsChange}
                     />
                   </div>
                 )}
