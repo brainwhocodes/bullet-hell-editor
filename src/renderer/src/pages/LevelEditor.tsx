@@ -1,0 +1,298 @@
+import { useState, useEffect, useCallback, type CSSProperties } from 'react'
+import type { Level, LevelConfig } from '../types/level'
+import type { LevelListItem } from '../components/LevelList'
+import { LevelList } from '../components/LevelList'
+import { LevelPreview } from '../components/LevelPreview'
+import { LevelConfigPanel } from '../components/LevelConfigPanel'
+import levelService from '../services/LevelService'
+
+export interface LevelEditorProps {
+  projectId: string
+}
+
+const colors = {
+  base: '#1e1e2e',
+  mantle: '#181825',
+  surface0: '#313244',
+  surface1: '#45475a',
+  text: '#cdd6f4',
+  subtext: '#a6adc8',
+  overlay: '#6c7086',
+  blue: '#89b4fa',
+}
+
+const styles: Record<string, CSSProperties> = {
+  container: {
+    display: 'flex',
+    height: '100%',
+    backgroundColor: colors.base,
+  },
+  sidebar: {
+    width: '260px',
+    flexShrink: 0,
+  },
+  mainContent: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
+  },
+  header: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: '12px 20px',
+    backgroundColor: colors.mantle,
+    borderBottom: `1px solid ${colors.surface0}`,
+  },
+  headerTitle: {
+    fontSize: '16px',
+    fontWeight: 600,
+    color: colors.text,
+    margin: 0,
+  },
+  headerSubtitle: {
+    fontSize: '12px',
+    color: colors.subtext,
+    marginTop: '2px',
+  },
+  tabBar: {
+    display: 'flex',
+    gap: '4px',
+    padding: '12px 20px',
+    backgroundColor: colors.mantle,
+    borderBottom: `1px solid ${colors.surface0}`,
+  },
+  tab: {
+    padding: '8px 16px',
+    backgroundColor: 'transparent',
+    border: 'none',
+    borderRadius: '4px',
+    color: colors.subtext,
+    fontSize: '13px',
+    cursor: 'pointer',
+    transition: 'all 0.15s ease',
+  },
+  tabActive: {
+    backgroundColor: colors.surface0,
+    color: colors.text,
+  },
+  tabHover: {
+    backgroundColor: colors.surface0,
+  },
+  contentArea: {
+    flex: 1,
+    display: 'flex',
+    overflow: 'hidden',
+  },
+  previewSection: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    padding: '20px',
+    overflow: 'hidden',
+  },
+  configSection: {
+    width: '320px',
+    flexShrink: 0,
+  },
+  emptyState: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '48px',
+    textAlign: 'center',
+  },
+  emptyIcon: {
+    fontSize: '64px',
+    color: colors.surface1,
+    marginBottom: '24px',
+  },
+  emptyTitle: {
+    fontSize: '20px',
+    fontWeight: 600,
+    color: colors.text,
+    marginBottom: '8px',
+  },
+  emptyDescription: {
+    fontSize: '14px',
+    color: colors.subtext,
+    maxWidth: '400px',
+    lineHeight: 1.6,
+  },
+}
+
+type EditorTab = 'overview' | 'waves' | 'spawns' | 'background'
+
+export function LevelEditor({ projectId }: LevelEditorProps) {
+  const [levels, setLevels] = useState<Level[]>([])
+  const [selectedLevel, setSelectedLevel] = useState<Level | null>(null)
+  const [selectedWaveIndex, setSelectedWaveIndex] = useState(0)
+  const [activeTab, setActiveTab] = useState<EditorTab>('overview')
+  const [hoveredTab, setHoveredTab] = useState<EditorTab | null>(null)
+
+  // Load levels on mount
+  useEffect(() => {
+    const loadLevels = async () => {
+      const loadedLevels = await levelService.getLevels(projectId)
+      setLevels(loadedLevels)
+    }
+    loadLevels()
+  }, [projectId])
+
+  // Convert Level[] to LevelListItem[]
+  const levelListItems: LevelListItem[] = levels.map((level) => ({
+    id: level.id,
+    name: level.name,
+    waveCount: level.config.waves.length,
+    hasBoss: level.config.bossId !== null,
+    sortOrder: level.sortOrder,
+  }))
+
+  const handleLevelSelect = useCallback(
+    (item: LevelListItem) => {
+      const level = levels.find((l) => l.id === item.id)
+      setSelectedLevel(level || null)
+      setSelectedWaveIndex(0)
+    },
+    [levels]
+  )
+
+  const handleLevelCreate = useCallback(async () => {
+    const newLevel = await levelService.createLevel(projectId, 'New Level')
+    setLevels((prev) => [...prev, newLevel])
+    setSelectedLevel(newLevel)
+    setSelectedWaveIndex(0)
+  }, [projectId])
+
+  const handleLevelDelete = useCallback(
+    async (levelId: string) => {
+      await levelService.deleteLevel(levelId)
+      setLevels((prev) => prev.filter((l) => l.id !== levelId))
+      if (selectedLevel?.id === levelId) {
+        setSelectedLevel(null)
+      }
+    },
+    [selectedLevel]
+  )
+
+  const handleLevelRename = useCallback(async (levelId: string, newName: string) => {
+    const updated = await levelService.renameLevel(levelId, newName)
+    setLevels((prev) => prev.map((l) => (l.id === levelId ? updated : l)))
+    setSelectedLevel((prev) => (prev?.id === levelId ? updated : prev))
+  }, [])
+
+  const handleConfigChange = useCallback(
+    async (updates: Partial<LevelConfig>) => {
+      if (!selectedLevel) return
+
+      const updated = await levelService.updateLevelConfig(selectedLevel.id, updates)
+      setLevels((prev) => prev.map((l) => (l.id === updated.id ? updated : l)))
+      setSelectedLevel(updated)
+    },
+    [selectedLevel]
+  )
+
+  const handleSpawnPointClick = useCallback((spawnPointId: string) => {
+    console.log('Spawn point clicked:', spawnPointId)
+    // Could open spawn point editor or select it
+  }, [])
+
+  const tabs: { id: EditorTab; label: string }[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'waves', label: 'Waves' },
+    { id: 'spawns', label: 'Spawn Points' },
+    { id: 'background', label: 'Background' },
+  ]
+
+  return (
+    <div data-testid="level-editor" style={styles.container}>
+      {/* Left Sidebar - Level List */}
+      <div style={styles.sidebar}>
+        <LevelList
+          levels={levelListItems}
+          selectedLevelId={selectedLevel?.id}
+          onLevelSelect={handleLevelSelect}
+          onLevelCreate={handleLevelCreate}
+          onLevelDelete={handleLevelDelete}
+          onLevelRename={handleLevelRename}
+        />
+      </div>
+
+      {/* Main Content */}
+      <div style={styles.mainContent}>
+        {selectedLevel ? (
+          <>
+            {/* Header */}
+            <div style={styles.header}>
+              <div>
+                <h2 style={styles.headerTitle}>{selectedLevel.name}</h2>
+                <div style={styles.headerSubtitle}>
+                  {selectedLevel.config.waves.length} wave
+                  {selectedLevel.config.waves.length !== 1 ? 's' : ''} |{' '}
+                  Difficulty {selectedLevel.config.difficulty}/10
+                  {selectedLevel.config.bossId && ' | Has Boss'}
+                </div>
+              </div>
+            </div>
+
+            {/* Tab Bar */}
+            <div style={styles.tabBar}>
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-testid={`level-tab-${tab.id}`}
+                  style={{
+                    ...styles.tab,
+                    ...(activeTab === tab.id ? styles.tabActive : {}),
+                    ...(hoveredTab === tab.id && activeTab !== tab.id ? styles.tabHover : {}),
+                  }}
+                  onClick={() => setActiveTab(tab.id)}
+                  onMouseEnter={() => setHoveredTab(tab.id)}
+                  onMouseLeave={() => setHoveredTab(null)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Content Area */}
+            <div style={styles.contentArea}>
+              {/* Preview Section */}
+              <div style={styles.previewSection}>
+                <LevelPreview
+                  level={selectedLevel.config}
+                  selectedWaveIndex={selectedWaveIndex}
+                  showSpawnPoints={activeTab === 'spawns' || activeTab === 'overview'}
+                  onSpawnPointClick={handleSpawnPointClick}
+                />
+              </div>
+
+              {/* Config Panel */}
+              <div style={styles.configSection}>
+                <LevelConfigPanel
+                  level={selectedLevel.config}
+                  onConfigChange={handleConfigChange}
+                />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div style={styles.emptyState}>
+            <div style={styles.emptyIcon}>&#127919;</div>
+            <div style={styles.emptyTitle}>No Level Selected</div>
+            <div style={styles.emptyDescription}>
+              Select a level from the list on the left to start editing, or create a new level
+              using the + button.
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default LevelEditor
