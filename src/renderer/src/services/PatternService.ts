@@ -13,11 +13,26 @@ export type EmitterType = 'radial' | 'arc' | 'aimed' | 'ring' | 'spiral'
  * Configuration for a single emitter in a pattern.
  */
 export interface EmitterConfig {
+  /** Unique identifier for the emitter */
+  id: string
+  /** Type of emitter pattern */
   type: EmitterType
+  /** Number of bullets to emit */
   bulletCount: number
+  /** Spread angle in degrees */
   spreadAngle: number
+  /** Fire rate in bullets per second */
   fireRate: number
+  /** Speed of bullets */
   bulletSpeed: number
+  /** Starting angle in degrees */
+  startAngle: number
+  /** Ending angle in degrees (for arc type) */
+  endAngle: number
+  /** Rotation speed in degrees per second (for spiral type) */
+  rotationSpeed: number
+  /** Whether to aim at player (for aimed type) */
+  aimAtPlayer: boolean
 }
 
 /**

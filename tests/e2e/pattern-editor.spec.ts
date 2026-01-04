@@ -122,4 +122,122 @@ test.describe('Pattern Editor', () => {
     const patternList = page.getByTestId('pattern-list')
     await expect(patternList).toBeVisible()
   })
+
+  test('pattern editor shows emitter items for default patterns', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    // Wait for pattern editor to load (default patterns have emitters)
+    await page.waitForTimeout(800)
+
+    // First default pattern (Spiral Pattern) has an emitter
+    // Check for emitter item instead of emitter list container
+    const emitterItem = page.locator('[data-testid="emitter-item-0"]').first()
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+  })
+
+  test('pattern editor shows emitter config panel', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check for emitter config panel (always visible in right panel)
+    const emitterConfigPanel = page.getByTestId('emitter-config-panel')
+    await expect(emitterConfigPanel).toBeVisible({ timeout: 5000 })
+  })
+
+  test('add emitter button is visible', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Check add emitter button is visible
+    const addEmitterButton = page.getByTestId('add-emitter-button')
+    await expect(addEmitterButton).toBeVisible({ timeout: 5000 })
+  })
+
+  test('emitter type select shows when emitter is selected', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Click on the first emitter item using JavaScript click
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Check for emitter type select
+    const emitterTypeSelect = page.getByTestId('emitter-type-select')
+    await expect(emitterTypeSelect).toBeVisible({ timeout: 5000 })
+  })
+
+  test('radial emitter config is visible for radial emitter', async () => {
+    // Navigate to patterns - Circular Burst uses radial type
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Click second pattern (Circular Burst) which has radial type
+    const patternItems = page.locator('[data-testid^="pattern-item-"]')
+    await patternItems.nth(1).click()
+    await page.waitForTimeout(300)
+
+    // Select the first emitter
+    const emitterItem = page.locator('[data-testid="emitter-item-0"]').first()
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Check for radial config panel
+    const radialConfig = page.locator('[data-testid="emitter-radial-config"]').first()
+    await expect(radialConfig).toBeVisible({ timeout: 5000 })
+  })
+
+  test('spiral emitter config is visible for spiral emitter', async () => {
+    // Navigate to patterns - first pattern (Spiral Pattern) uses spiral type
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // First pattern is Spiral Pattern - select its emitter
+    const emitterItem = page.locator('[data-testid="emitter-item-0"]').first()
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Check for spiral config panel
+    const spiralConfig = page.locator('[data-testid="emitter-spiral-config"]').first()
+    await expect(spiralConfig).toBeVisible({ timeout: 5000 })
+  })
+
+  test('emitter config shows bullet count and fire rate inputs', async () => {
+    // Navigate to patterns
+    await page.getByTestId('sidebar-nav-patterns').click()
+    await page.waitForSelector('[data-testid="pattern-editor"]')
+
+    await page.waitForTimeout(500)
+
+    // Select the first emitter
+    const emitterItem = page.getByTestId('emitter-item-0')
+    await expect(emitterItem).toBeVisible({ timeout: 5000 })
+    await emitterItem.evaluate((el: HTMLElement) => el.click())
+    await page.waitForTimeout(300)
+
+    // Check for config inputs
+    const bulletCountInput = page.getByTestId('emitter-bullet-count-input')
+    await expect(bulletCountInput).toBeVisible({ timeout: 5000 })
+
+    const rateInput = page.getByTestId('emitter-rate-input')
+    await expect(rateInput).toBeVisible({ timeout: 5000 })
+  })
 })
