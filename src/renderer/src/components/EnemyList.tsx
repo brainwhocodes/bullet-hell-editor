@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { colors } from '../theme/colors'
 
 export interface EnemyListItem {
   id: string
@@ -13,21 +14,6 @@ export interface EnemyListProps {
   onEnemyCreate: () => void
   onEnemyDelete: (enemyId: string) => void
   onEnemyRename: (enemyId: string, newName: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
-  green: '#a6e3a1',
-  peach: '#fab387',
-  mauve: '#cba6f7',
 }
 
 // Visual type colors for badges
@@ -98,12 +84,12 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyTitle: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '8px',
   },
   emptyDescription: {
     fontSize: '12px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   item: {
     display: 'flex',
@@ -132,7 +118,7 @@ const styles: Record<string, CSSProperties> = {
   },
   itemName: {
     fontSize: '13px',
-    color: colors.subtext,
+    color: colors.subtext0,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
@@ -165,7 +151,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',

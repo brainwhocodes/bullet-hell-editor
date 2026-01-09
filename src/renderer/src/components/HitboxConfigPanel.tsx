@@ -1,22 +1,11 @@
 import { useState, type CSSProperties } from 'react'
 import type { HitboxConfig, HitboxShape } from '../types/enemy'
+import { colors } from '../theme/colors'
 
 export interface HitboxConfigPanelProps {
   config: HitboxConfig | null
   onConfigChange: (updates: Partial<HitboxConfig>) => void
   disabled?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -34,7 +23,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     paddingBottom: '8px',
@@ -53,7 +42,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontWeight: 500,
   },
   select: {
@@ -93,13 +82,13 @@ const styles: Record<string, CSSProperties> = {
   },
   disabledText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textAlign: 'center',
     padding: '32px 16px',
   },
   infoText: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontStyle: 'italic',
   },
 }

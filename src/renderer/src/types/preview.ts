@@ -136,6 +136,14 @@ export interface PlayerEntity extends Entity {
   hitboxRadius: number
   /** Graze radius */
   grazeRadius: number
+  /** Lives remaining */
+  lives?: number
+  /** Bomb count */
+  bombs?: number
+  /** Power level */
+  power?: number
+  /** Invulnerable time remaining in ms */
+  invulnerableTime?: number
 }
 
 /**
@@ -157,6 +165,8 @@ export interface BulletEntity extends Entity {
   patternId?: string
   /** Grazed by player */
   grazed: boolean
+  /** Motion configuration for bullet behavior */
+  motion?: import('./motion').MotionConfig
 }
 
 /**

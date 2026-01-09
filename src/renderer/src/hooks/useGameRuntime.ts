@@ -19,6 +19,7 @@ import type { Timeline } from '../types/timeline'
 import type { Level } from '../types/level'
 import type { ScriptGraph } from '../types/scriptNode'
 import type { PreviewInput, SpeedPreset } from '../types/preview'
+import type { PlayerConfig } from '../types/player'
 
 /**
  * Options for the game runtime hook.
@@ -38,6 +39,8 @@ export interface UseGameRuntimeOptions {
   script?: ScriptGraph
   /** Auto-create player */
   autoCreatePlayer?: boolean
+  /** Initial player configuration */
+  playerConfig?: PlayerConfig
 }
 
 /**
@@ -73,7 +76,9 @@ export interface UseGameRuntimeReturn {
   /** Load a script */
   loadScript: (script: ScriptGraph) => void
   /** Create the player */
-  createPlayer: () => void
+  createPlayer: (config?: PlayerConfig) => void
+  /** Set player configuration */
+  setPlayerConfig: (config: PlayerConfig) => void
   /** The runtime instance */
   runtime: GameRuntime | null
 }
@@ -92,10 +97,15 @@ export function useGameRuntime(
     timeline,
     script,
     autoCreatePlayer = true,
+    playerConfig,
   } = options
 
   const runtimeRef = useRef<GameRuntime | null>(null)
+  const playerConfigRef = useRef<PlayerConfig | undefined>(playerConfig)
   const [state, setState] = useState<GameState | null>(null)
+
+  // Keep player config ref updated
+  playerConfigRef.current = playerConfig
 
   // Initialize runtime
   useEffect(() => {
@@ -134,7 +144,7 @@ export function useGameRuntime(
 
     // Create player if auto-create is enabled
     if (autoCreatePlayer) {
-      runtime.createPlayer()
+      runtime.createPlayer(undefined, playerConfigRef.current)
     }
 
     // Get initial state
@@ -178,7 +188,7 @@ export function useGameRuntime(
   const reset = useCallback(() => {
     runtimeRef.current?.reset()
     if (autoCreatePlayer) {
-      runtimeRef.current?.createPlayer()
+      runtimeRef.current?.createPlayer(undefined, playerConfigRef.current)
     }
     setState(runtimeRef.current?.getState() ?? null)
   }, [autoCreatePlayer])
@@ -211,8 +221,13 @@ export function useGameRuntime(
     runtimeRef.current?.loadScript(scriptToLoad)
   }, [])
 
-  const createPlayer = useCallback(() => {
-    runtimeRef.current?.createPlayer()
+  const createPlayer = useCallback((config?: PlayerConfig) => {
+    runtimeRef.current?.createPlayer(undefined, config ?? playerConfigRef.current)
+  }, [])
+
+  const setPlayerConfig = useCallback((config: PlayerConfig) => {
+    playerConfigRef.current = config
+    runtimeRef.current?.setPlayerConfig(config)
   }, [])
 
   return {
@@ -231,6 +246,7 @@ export function useGameRuntime(
     loadTimeline,
     loadScript,
     createPlayer,
+    setPlayerConfig,
     runtime: runtimeRef.current,
   }
 }

@@ -10,25 +10,11 @@
 import { type CSSProperties } from 'react'
 import type { ParticleConfig, ValueRange, BlendMode } from '../types/vfx'
 import { ColorGradientEditor } from './ColorGradientEditor'
+import { colors } from '../theme/colors'
 
 export interface ParticlePropertyEditorProps {
   config: ParticleConfig
   onChange: (updates: Partial<ParticleConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  peach: '#fab387',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -61,7 +47,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     flex: '0 0 100px',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   rangeContainer: {
     flex: 1,
@@ -71,7 +57,7 @@ const styles: Record<string, CSSProperties> = {
   },
   rangeLabel: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     width: '30px',
   },
   rangeInput: {
@@ -85,7 +71,7 @@ const styles: Record<string, CSSProperties> = {
     textAlign: 'center',
   },
   rangeDivider: {
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
   },
   slider: {
@@ -123,7 +109,7 @@ const styles: Record<string, CSSProperties> = {
   },
   physicsLabel: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '8px',
     display: 'flex',
     alignItems: 'center',
@@ -144,7 +130,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.base,
     border: `1px solid ${colors.surface0}`,
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '10px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -360,7 +346,7 @@ export function ParticlePropertyEditor({ config, onChange }: ParticlePropertyEdi
           />
           <span style={styles.sliderValue}>{config.sizeOverLifetime.toFixed(1)}x</span>
         </div>
-        <div style={{ fontSize: '10px', color: colors.overlay, marginTop: '-8px', marginLeft: '112px' }}>
+        <div style={{ fontSize: '10px', color: colors.overlay0, marginTop: '-8px', marginLeft: '112px' }}>
           {config.sizeOverLifetime < 1
             ? 'Shrinks over lifetime'
             : config.sizeOverLifetime > 1

@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { MovementConfig, MovementType } from '../types/enemy'
+import { colors } from '../theme/colors'
 
 export interface MovementConfigPanelProps {
   config: MovementConfig | null
@@ -7,24 +8,8 @@ export interface MovementConfigPanelProps {
   disabled?: boolean
 }
 
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  peach: '#fab387',
-  red: '#f38ba8',
-  mauve: '#cba6f7',
-}
-
 const movementTypeColors: Record<MovementType, string> = {
-  static: colors.overlay,
+  static: colors.overlay0,
   linear: colors.blue,
   patrol: colors.green,
   follow: colors.red,
@@ -47,7 +32,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     paddingBottom: '8px',
@@ -66,7 +51,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontWeight: 500,
   },
   select: {
@@ -120,7 +105,7 @@ const styles: Record<string, CSSProperties> = {
   },
   typeDescription: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   waypointList: {
     display: 'flex',
@@ -142,7 +127,7 @@ const styles: Record<string, CSSProperties> = {
   },
   waypointLabel: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     width: '20px',
   },
   waypointInput: {
@@ -164,7 +149,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -185,7 +170,7 @@ const styles: Record<string, CSSProperties> = {
   },
   disabledText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textAlign: 'center',
     padding: '32px 16px',
   },
@@ -634,7 +619,7 @@ function MovementPreviewCanvas({ config }: { config: MovementConfig }) {
           ctx.fill()
 
           // Draw center
-          ctx.strokeStyle = colors.overlay
+          ctx.strokeStyle = colors.overlay0
           ctx.lineWidth = 1
           ctx.beginPath()
           ctx.moveTo(centerX - 6, centerY)

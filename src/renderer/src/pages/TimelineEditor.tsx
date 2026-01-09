@@ -16,9 +16,13 @@ import {
 import { TimelineCanvas } from '../components/TimelineCanvas'
 import { TrackList } from '../components/TrackList'
 import { TimelineControls } from '../components/TimelineControls'
+import { SpawnEventPanel } from '../components/SpawnEventPanel'
 import { TimelineService } from '../services/TimelineService'
+import levelService from '../services/LevelService'
+import type { Level } from '../types/level'
 import {
   createDefaultTimeline,
+  createDefaultTrack,
   createDefaultPlaybackState,
   createDefaultSelection,
   createDefaultViewport,
@@ -26,6 +30,7 @@ import {
   type Timeline,
   type Track,
   type TrackType,
+  type TimelineEvent,
   type TimelinePlaybackState,
   type TimelineSelection,
   type TimelineViewport,
@@ -185,6 +190,10 @@ export function TimelineEditor({
   const [isEditingTitle, setIsEditingTitle] = useState(false)
   const [showProperties, setShowProperties] = useState(true)
 
+  // Level integration
+  const [allLevels, setAllLevels] = useState<Level[]>([])
+  const [associatedLevels, setAssociatedLevels] = useState<Level[]>([])
+
   // Refs
   const playbackIntervalRef = useRef<number | null>(null)
   const lastFrameTimeRef = useRef<number>(0)
@@ -206,6 +215,56 @@ export function TimelineEditor({
       setTimeline(newTimeline)
     }
   }, [projectId, timelineId])
+
+  // Load all levels and identify which use this timeline
+  useEffect(() => {
+    const loadLevels = async () => {
+      const levels = await levelService.getLevels(projectId)
+      setAllLevels(levels)
+      if (timeline?.id) {
+        const associated = levels.filter(
+          (level) => level.config.timelineId === timeline.id
+        )
+        setAssociatedLevels(associated)
+      } else {
+        setAssociatedLevels([])
+      }
+    }
+    loadLevels()
+  }, [projectId, timeline?.id])
+
+  // Handler to assign timeline to a level
+  const handleAssignToLevel = useCallback(
+    async (levelId: string) => {
+      if (!timeline?.id) return
+      const level = allLevels.find((l) => l.id === levelId)
+      if (!level) return
+
+      await levelService.updateLevelConfig(levelId, { timelineId: timeline.id })
+
+      // Refresh levels
+      const levels = await levelService.getLevels(projectId)
+      setAllLevels(levels)
+      setAssociatedLevels(levels.filter((l) => l.config.timelineId === timeline.id))
+    },
+    [timeline?.id, allLevels, projectId]
+  )
+
+  // Handler to unassign timeline from a level
+  const handleUnassignFromLevel = useCallback(
+    async (levelId: string) => {
+      const level = allLevels.find((l) => l.id === levelId)
+      if (!level) return
+
+      await levelService.updateLevelConfig(levelId, { timelineId: null })
+
+      // Refresh levels
+      const levels = await levelService.getLevels(projectId)
+      setAllLevels(levels)
+      setAssociatedLevels(levels.filter((l) => l.config.timelineId === timeline?.id))
+    },
+    [timeline?.id, allLevels, projectId]
+  )
 
   // Save timeline changes
   const saveTimeline = useCallback(
@@ -319,10 +378,11 @@ export function TimelineEditor({
     (type: TrackType, name: string) => {
       if (!timeline) return
 
-      const updated = TimelineService.addTrack(
-        timeline,
-        TimelineService.createTrack(name, type)
-      )
+      const newTrack = createDefaultTrack(name, type)
+      const updated: Timeline = {
+        ...timeline,
+        tracks: [...timeline.tracks, newTrack],
+      }
       saveTimeline(updated)
     },
     [timeline, saveTimeline]
@@ -332,7 +392,10 @@ export function TimelineEditor({
     (trackId: string) => {
       if (!timeline) return
 
-      const updated = TimelineService.removeTrack(timeline, trackId)
+      const updated: Timeline = {
+        ...timeline,
+        tracks: timeline.tracks.filter((t) => t.id !== trackId),
+      }
       saveTimeline(updated)
       setSelection((prev) => ({
         ...prev,
@@ -346,7 +409,12 @@ export function TimelineEditor({
     (trackId: string, updates: Partial<Track>) => {
       if (!timeline) return
 
-      const updated = TimelineService.updateTrack(timeline, trackId, updates)
+      const updated: Timeline = {
+        ...timeline,
+        tracks: timeline.tracks.map((t) =>
+          t.id === trackId ? { ...t, ...updates } : t
+        ),
+      }
       saveTimeline(updated)
     },
     [timeline, saveTimeline]
@@ -386,7 +454,10 @@ export function TimelineEditor({
         })),
       }
 
-      const updated = TimelineService.addTrack(timeline, duplicated)
+      const updated: Timeline = {
+        ...timeline,
+        tracks: [...timeline.tracks, duplicated],
+      }
       saveTimeline(updated)
     },
     [timeline, saveTimeline]
@@ -412,6 +483,50 @@ export function TimelineEditor({
       setSnapSettings((prev) => ({ ...prev, ...updates }))
     },
     []
+  )
+
+  // Helper to update an event in the timeline
+  const updateEvent = useCallback(
+    (trackId: string, eventId: string, updates: Record<string, unknown>) => {
+      if (!timeline) return
+      const updated: Timeline = {
+        ...timeline,
+        tracks: timeline.tracks.map((t) =>
+          t.id === trackId
+            ? {
+                ...t,
+                events: t.events.map((e) =>
+                  e.id === eventId ? { ...e, ...updates } : e
+                ),
+              }
+            : t
+        ),
+      }
+      saveTimeline(updated)
+    },
+    [timeline, saveTimeline]
+  )
+
+  // Helper to update a keyframe in the timeline
+  const updateKeyframe = useCallback(
+    (trackId: string, keyframeId: string, updates: Record<string, unknown>) => {
+      if (!timeline) return
+      const updated: Timeline = {
+        ...timeline,
+        tracks: timeline.tracks.map((t) =>
+          t.id === trackId
+            ? {
+                ...t,
+                keyframes: t.keyframes.map((k) =>
+                  k.id === keyframeId ? { ...k, ...updates } : k
+                ),
+              }
+            : t
+        ),
+      }
+      saveTimeline(updated)
+    },
+    [timeline, saveTimeline]
   )
 
   // Time click handler
@@ -449,6 +564,49 @@ export function TimelineEditor({
       }
     },
     [timeline]
+  )
+
+  // Add event to track
+  const handleAddEvent = useCallback(
+    (trackId: string, time: number) => {
+      if (!timeline) return
+
+      const track = timeline.tracks.find((t) => t.id === trackId)
+      if (!track) return
+
+      // Create event based on track type
+      const eventType = track.type === 'spawn' ? 'spawn' :
+                        track.type === 'pattern' ? 'pattern' :
+                        track.type === 'audio' ? 'audio' :
+                        track.type === 'vfx' ? 'vfx' :
+                        track.type === 'camera' ? 'camera' :
+                        track.type === 'script' ? 'script' : 'generic'
+
+      const newEvent: TimelineEvent = {
+        id: crypto.randomUUID(),
+        type: eventType,
+        time: Math.round(time), // Round to nearest ms
+        duration: 1000, // Default 1 second duration
+        data: {},
+        enabled: true,
+      }
+
+      const updatedTracks = timeline.tracks.map((t) =>
+        t.id === trackId
+          ? { ...t, events: [...t.events, newEvent].sort((a, b) => a.time - b.time) }
+          : t
+      )
+
+      saveTimeline({ ...timeline, tracks: updatedTracks })
+
+      // Select the new event
+      setSelection({
+        trackIds: [trackId],
+        eventIds: [newEvent.id],
+        keyframeIds: [],
+      })
+    },
+    [timeline, saveTimeline]
   )
 
   // Title editing
@@ -528,7 +686,7 @@ export function TimelineEditor({
       : null
 
   return (
-    <div style={styles.container}>
+    <div style={styles.container} data-testid="timeline-editor">
       {/* Header */}
       <div style={styles.header}>
         <div style={styles.headerLeft}>
@@ -558,12 +716,86 @@ export function TimelineEditor({
           <span style={styles.durationLabel}>
             Duration: {(timeline.duration / 1000).toFixed(1)}s
           </span>
+          {/* Level selector */}
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <select
+              data-testid="level-selector"
+              style={{
+                backgroundColor: '#1e1e2e',
+                border: '1px solid #313244',
+                borderRadius: '4px',
+                color: '#cdd6f4',
+                padding: '4px 8px',
+                fontSize: '12px',
+                cursor: 'pointer',
+              }}
+              value=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  handleAssignToLevel(e.target.value)
+                }
+              }}
+            >
+              <option value="">+ Assign to Level</option>
+              {allLevels
+                .filter((l) => l.config.timelineId !== timeline?.id)
+                .map((level) => (
+                  <option key={level.id} value={level.id}>
+                    {level.name}
+                  </option>
+                ))}
+            </select>
+            {associatedLevels.map((level) => (
+              <span
+                key={level.id}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: '4px 8px',
+                  backgroundColor: '#89b4fa20',
+                  borderRadius: '4px',
+                  fontSize: '12px',
+                  color: '#89b4fa',
+                }}
+                title={`Click × to unassign from ${level.name}`}
+              >
+                🎮 {level.name}
+                <button
+                  data-testid={`unassign-level-${level.id}`}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#f38ba8',
+                    cursor: 'pointer',
+                    padding: '0 2px',
+                    fontSize: '14px',
+                    lineHeight: 1,
+                  }}
+                  onClick={() => handleUnassignFromLevel(level.id)}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
         </div>
         <div style={styles.headerRight}>
-          <button style={styles.button} onClick={handleAddMarker}>
+          <button
+            data-testid="add-marker-button"
+            style={styles.button}
+            onClick={handleAddMarker}
+          >
             + Marker
           </button>
           <button
+            data-testid="toggle-properties-button"
             style={styles.button}
             onClick={() => setShowProperties(!showProperties)}
           >
@@ -613,6 +845,7 @@ export function TimelineEditor({
             onKeyframeClick={handleKeyframeClick}
             onMarkerClick={handleMarkerClick}
             onTimeClick={handleTimeClick}
+            onAddEvent={handleAddEvent}
           />
         </div>
 
@@ -660,13 +893,11 @@ export function TimelineEditor({
                         style={styles.propertyInput}
                         value={selectedEvent.time}
                         onChange={(e) => {
-                          const updated = TimelineService.updateEvent(
-                            timeline,
+                          updateEvent(
                             selectedTrack.id,
                             selectedEvent.id,
                             { time: parseInt(e.target.value, 10) }
                           )
-                          saveTimeline(updated)
                         }}
                       />
                     </div>
@@ -677,13 +908,11 @@ export function TimelineEditor({
                         style={styles.propertyInput}
                         value={selectedEvent.duration}
                         onChange={(e) => {
-                          const updated = TimelineService.updateEvent(
-                            timeline,
+                          updateEvent(
                             selectedTrack.id,
                             selectedEvent.id,
                             { duration: parseInt(e.target.value, 10) }
                           )
-                          saveTimeline(updated)
                         }}
                       />
                     </div>
@@ -693,16 +922,37 @@ export function TimelineEditor({
                         style={styles.propertyInput}
                         value={selectedEvent.label || ''}
                         onChange={(e) => {
-                          const updated = TimelineService.updateEvent(
-                            timeline,
+                          updateEvent(
                             selectedTrack.id,
                             selectedEvent.id,
                             { label: e.target.value }
                           )
-                          saveTimeline(updated)
                         }}
                       />
                     </div>
+
+                    {/* Type-specific event panels */}
+                    {selectedTrack.type === 'spawn' && (
+                      <div style={{ marginTop: '16px' }}>
+                        <SpawnEventPanel
+                          projectId={projectId}
+                          event={selectedEvent}
+                          spawnPoints={
+                            associatedLevels.length > 0
+                              ? associatedLevels[0].config.spawnPoints.map((sp) => ({
+                                  id: sp.id,
+                                  name: sp.name,
+                                  x: sp.x,
+                                  y: sp.y,
+                                }))
+                              : []
+                          }
+                          onEventChange={(updates) =>
+                            updateEvent(selectedTrack.id, selectedEvent.id, updates)
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -716,13 +966,11 @@ export function TimelineEditor({
                         style={styles.propertyInput}
                         value={selectedKeyframe.time}
                         onChange={(e) => {
-                          const updated = TimelineService.updateKeyframe(
-                            timeline,
+                          updateKeyframe(
                             selectedTrack.id,
                             selectedKeyframe.id,
                             { time: parseInt(e.target.value, 10) }
                           )
-                          saveTimeline(updated)
                         }}
                       />
                     </div>
@@ -732,13 +980,11 @@ export function TimelineEditor({
                         style={styles.propertyInput}
                         value={selectedKeyframe.easing}
                         onChange={(e) => {
-                          const updated = TimelineService.updateKeyframe(
-                            timeline,
+                          updateKeyframe(
                             selectedTrack.id,
                             selectedKeyframe.id,
                             { easing: e.target.value as typeof selectedKeyframe.easing }
                           )
-                          saveTimeline(updated)
                         }}
                       >
                         <option value="linear">Linear</option>

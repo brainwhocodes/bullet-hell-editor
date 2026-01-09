@@ -1,21 +1,11 @@
 import { useState, type CSSProperties } from 'react'
 import type { EnemyConfig, EnemyVisualType, EnemySizeCategory } from '../types/enemy'
+import { colors } from '../theme/colors'
 
 export interface EnemyConfigPanelProps {
   config: EnemyConfig | null
   onConfigChange: (updates: Partial<EnemyConfig>) => void
   disabled?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -33,7 +23,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     paddingBottom: '8px',
@@ -52,7 +42,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontWeight: 500,
   },
   input: {
@@ -114,7 +104,7 @@ const styles: Record<string, CSSProperties> = {
   },
   disabledText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textAlign: 'center',
     padding: '32px 16px',
   },

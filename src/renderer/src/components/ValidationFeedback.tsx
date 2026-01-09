@@ -1,4 +1,5 @@
 import React, { useState, CSSProperties } from 'react';
+import { colors } from '../theme/colors'
 
 interface ValidationMessage {
   type: 'error' | 'warning';
@@ -11,14 +12,6 @@ interface ValidationFeedbackProps {
   title?: string;
   defaultExpanded?: boolean;
 }
-
-const colors = {
-  error: '#f38ba8',
-  warning: '#f9e2af',
-  background: '#313244',
-  border: '#45475a',
-  text: '#cdd6f4',
-};
 
 const icons = {
   error: '\u2717',

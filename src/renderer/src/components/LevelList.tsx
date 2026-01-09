@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react'
+import { colors } from '../theme/colors'
 
 export interface LevelListItem {
   id: string
@@ -16,20 +17,6 @@ export interface LevelListProps {
   onLevelDelete: (levelId: string) => void
   onLevelRename: (levelId: string, newName: string) => void
   onLevelReorder?: (fromIndex: number, toIndex: number) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -124,7 +111,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   badge: {
     display: 'flex',
@@ -161,7 +148,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -189,7 +176,7 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     maxWidth: '180px',
   },
   renameInput: {
@@ -213,7 +200,7 @@ const styles: Record<string, CSSProperties> = {
     borderRadius: '4px',
     fontSize: '10px',
     fontWeight: 600,
-    color: colors.subtext,
+    color: colors.subtext0,
     marginRight: '8px',
   },
 }

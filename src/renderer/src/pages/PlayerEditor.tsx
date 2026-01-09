@@ -1,7 +1,8 @@
 /**
  * Player editor page.
  *
- * Main editor interface for creating and configuring player characters.
+ * Main editor interface for creating and configuring player characters,
+ * including weapons, abilities, and movement settings.
  *
  * @module pages/PlayerEditor
  */
@@ -14,25 +15,14 @@ import { PlayerPreview } from '../components/PlayerPreview'
 import { PlayerConfigPanel } from '../components/PlayerConfigPanel'
 import { WeaponConfigPanel } from '../components/WeaponConfigPanel'
 import { AbilityConfigPanel } from '../components/AbilityConfigPanel'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the PlayerEditor component.
+ */
 export interface PlayerEditorProps {
+  /** ID of the current project */
   projectId: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -68,7 +58,7 @@ const styles: Record<string, CSSProperties> = {
   },
   headerSubtitle: {
     fontSize: '12px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
   tabs: {
@@ -83,7 +73,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '6px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '13px',
     fontWeight: 500,
     cursor: 'pointer',
@@ -148,12 +138,12 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyText: {
     fontSize: '16px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '8px',
   },
   emptyHint: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     opacity: 0.7,
   },
 }

@@ -7,6 +7,7 @@
 import { useState, useCallback, type CSSProperties } from 'react'
 import type { PowerUpCategory, PowerUpRarity } from '../types/powerup'
 import { RARITY_COLORS, CATEGORY_ICONS } from '../types/powerup'
+import { colors } from '../theme/colors'
 
 /**
  * Power-up list item data.
@@ -29,20 +30,6 @@ export interface PowerUpListProps {
   onPowerUpDelete: (powerUpId: string) => void
   onPowerUpRename: (powerUpId: string, newName: string) => void
   onPowerUpDuplicate?: (powerUpId: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  surface2: '#585b70',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
-  green: '#a6e3a1',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -142,7 +129,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: '6px',
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   rarityBadge: {
     padding: '1px 6px',
@@ -169,7 +156,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.1s ease',
@@ -192,7 +179,7 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '16px',
   },
   renameInput: {

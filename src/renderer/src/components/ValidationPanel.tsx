@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import { ValidationService, type ValidationResult, type ValidationIssue } from '../services/ValidationService'
+import { colors } from '../theme/colors'
 
 /**
  * Props for the ValidationPanel component.
@@ -15,21 +16,6 @@ export interface ValidationPanelProps {
   onValidationComplete?: (result: ValidationResult) => void
   autoValidate?: boolean
   compact?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  green: '#a6e3a1',
-  teal: '#94e2d5',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -104,7 +90,7 @@ const styles: Record<string, CSSProperties> = {
   },
   summaryLabel: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   issueList: {
     maxHeight: '300px',
@@ -137,7 +123,7 @@ const styles: Record<string, CSSProperties> = {
     display: 'flex',
     gap: '8px',
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   issueType: {
     padding: '1px 6px',
@@ -158,14 +144,14 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyText: {
     fontSize: '13px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   loading: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     padding: '24px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '13px',
   },
   compactContainer: {

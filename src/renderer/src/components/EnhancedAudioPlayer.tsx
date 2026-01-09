@@ -1,8 +1,9 @@
 /**
  * Enhanced audio player component.
  *
- * Full-featured audio player with waveform, transport controls,
- * and playback options.
+ * Full-featured audio player with waveform visualization, transport controls
+ * (play, pause, stop, skip, restart), playback speed adjustment, volume control,
+ * and loop functionality.
  *
  * @module components/EnhancedAudioPlayer
  */
@@ -10,26 +11,18 @@
 import { useState, useRef, useEffect, type CSSProperties } from 'react'
 import type { AudioAsset } from '../types/audio'
 import { AudioWaveform } from './AudioWaveform'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the EnhancedAudioPlayer component.
+ */
 export interface EnhancedAudioPlayerProps {
+  /** The audio asset to play (null shows placeholder) */
   audio: AudioAsset | null
+  /** Width of the player in pixels */
   width?: number
+  /** Callback fired when playback time updates */
   onTimeUpdate?: (time: number) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  crust: '#11111b',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -77,7 +70,7 @@ const styles: Record<string, CSSProperties> = {
     marginLeft: '8px',
   },
   timeDivider: {
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   controls: {
     display: 'flex',
@@ -93,7 +86,7 @@ const styles: Record<string, CSSProperties> = {
   },
   controlLabel: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
   },
@@ -119,7 +112,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -134,7 +127,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'center',
     padding: '32px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textAlign: 'center',
   },
   placeholderIcon: {
@@ -149,7 +142,7 @@ const styles: Record<string, CSSProperties> = {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
 }

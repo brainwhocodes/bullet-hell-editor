@@ -9,24 +9,11 @@
 import { useState, type CSSProperties } from 'react'
 import type { AudioCategory, AudioConfig } from '../types/audio'
 import { AUDIO_PRESETS, AUDIO_CATEGORY_INFO } from '../types/audio'
+import { colors } from '../theme/colors'
 
 export interface AudioPresetSelectorProps {
   currentCategory: AudioCategory
   onPresetSelect: (config: Partial<AudioConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  crust: '#11111b',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -55,7 +42,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '10px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -86,7 +73,7 @@ const styles: Record<string, CSSProperties> = {
   },
   presetDescription: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     lineHeight: 1.4,
   },
   presetValues: {
@@ -100,12 +87,12 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     borderRadius: '3px',
     fontSize: '9px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   emptyState: {
     padding: '24px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
   },
 }

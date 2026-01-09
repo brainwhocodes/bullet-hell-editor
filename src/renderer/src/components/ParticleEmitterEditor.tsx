@@ -9,24 +9,11 @@
 
 import { useState, type CSSProperties } from 'react'
 import type { EmitterConfig, EmissionShape } from '../types/vfx'
+import { colors } from '../theme/colors'
 
 export interface ParticleEmitterEditorProps {
   config: EmitterConfig
   onChange: (updates: Partial<EmitterConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -67,7 +54,7 @@ const styles: Record<string, CSSProperties> = {
     borderRadius: '6px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   shapeButtonActive: {
     borderColor: colors.blue,
@@ -103,7 +90,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     flex: '0 0 120px',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   input: {
     flex: 1,
@@ -143,7 +130,7 @@ const styles: Record<string, CSSProperties> = {
   },
   burstLabel: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     width: '80px',
   },
   burstInput: {

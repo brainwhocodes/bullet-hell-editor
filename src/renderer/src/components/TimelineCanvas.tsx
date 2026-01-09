@@ -33,6 +33,8 @@ export interface TimelineCanvasProps {
   onTimeClick?: (time: number) => void
   onEventMove?: (trackId: string, eventId: string, newTime: number) => void
   onKeyframeMove?: (trackId: string, keyframeId: string, newTime: number) => void
+  onAddEvent?: (trackId: string, time: number) => void
+  onAddKeyframe?: (trackId: string, time: number) => void
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -100,6 +102,8 @@ export function TimelineCanvas({
   onTimeClick,
   onEventMove,
   onKeyframeMove,
+  onAddEvent,
+  onAddKeyframe,
 }: TimelineCanvasProps) {
   const rulerRef = useRef<HTMLCanvasElement>(null)
   const tracksRef = useRef<HTMLCanvasElement>(null)
@@ -180,13 +184,24 @@ export function TimelineCanvas({
       const x = timeToX(marker.time)
       if (x < 0 || x > width) continue
 
+      // Draw marker triangle at top
       ctx.beginPath()
       ctx.fillStyle = marker.color
-      ctx.moveTo(x - 4, 0)
-      ctx.lineTo(x + 4, 0)
-      ctx.lineTo(x, 8)
+      ctx.moveTo(x - 6, 0)
+      ctx.lineTo(x + 6, 0)
+      ctx.lineTo(x, 12)
       ctx.closePath()
       ctx.fill()
+
+      // Draw vertical line extending down
+      ctx.beginPath()
+      ctx.strokeStyle = marker.color
+      ctx.lineWidth = 2
+      ctx.setLineDash([4, 4])
+      ctx.moveTo(x, 12)
+      ctx.lineTo(x, height)
+      ctx.stroke()
+      ctx.setLineDash([])
     }
 
     // Draw playhead position
@@ -397,15 +412,64 @@ export function TimelineCanvas({
         }
       }
 
-      // Click on empty space - update playhead
+      // Click on empty space - select track and update playhead
+      if (trackIndex >= 0 && trackIndex < timeline.tracks.length) {
+        const track = timeline.tracks[trackIndex]
+        onSelectionChange({
+          trackIds: [track.id],
+          eventIds: [],
+          keyframeIds: [],
+        })
+      } else {
+        onSelectionChange({
+          trackIds: [],
+          eventIds: [],
+          keyframeIds: [],
+        })
+      }
       onTimeClick?.(time)
-      onSelectionChange({
-        trackIds: [],
-        eventIds: [],
-        keyframeIds: [],
-      })
     },
     [timeline.tracks, viewport, timeToX, xToTime, onEventClick, onKeyframeClick, onTimeClick, onSelectionChange]
+  )
+
+  // Handle double-click to add event
+  const handleCanvasDoubleClick = useCallback(
+    (e: React.MouseEvent<HTMLCanvasElement>) => {
+      const canvas = tracksRef.current
+      if (!canvas) return
+
+      const rect = canvas.getBoundingClientRect()
+      const x = e.clientX - rect.left
+      const y = e.clientY - rect.top
+      const time = Math.max(0, xToTime(x))
+      const trackIndex = Math.floor(y / TRACK_HEIGHT)
+
+      if (trackIndex >= 0 && trackIndex < timeline.tracks.length) {
+        const track = timeline.tracks[trackIndex]
+
+        // Check if clicking on existing event (don't add new one)
+        for (const event of track.events) {
+          const eventX = timeToX(event.time)
+          const eventWidth = Math.max(event.duration * viewport.scale, 20)
+          if (x >= eventX && x <= eventX + eventWidth) {
+            onEventDoubleClick?.(track.id, event.id)
+            return
+          }
+        }
+
+        // Check if clicking near existing keyframe
+        for (const keyframe of track.keyframes) {
+          const kfX = timeToX(keyframe.time)
+          if (Math.abs(x - kfX) <= 8) {
+            return // Don't add event on keyframe
+          }
+        }
+
+        // Add new event at this position
+        onAddEvent?.(track.id, time)
+      }
+    },
+    [timeline.tracks, viewport, timeToX, xToTime, onEventDoubleClick, onAddEvent]
   )
 
   // Handle ruler click
@@ -490,7 +554,7 @@ export function TimelineCanvas({
   }, [drawRuler, drawTracks])
 
   return (
-    <div style={styles.container} onWheel={handleWheel}>
+    <div style={styles.container} onWheel={handleWheel} data-testid="timeline-canvas">
       <div style={styles.ruler}>
         <canvas
           ref={rulerRef}
@@ -503,25 +567,7 @@ export function TimelineCanvas({
           ref={tracksRef}
           style={styles.tracksCanvas}
           onClick={handleCanvasClick}
-          onDoubleClick={(e) => {
-            const canvas = tracksRef.current
-            if (!canvas) return
-            const rect = canvas.getBoundingClientRect()
-            const y = e.clientY - rect.top
-            const trackIndex = Math.floor(y / TRACK_HEIGHT)
-            if (trackIndex >= 0 && trackIndex < timeline.tracks.length) {
-              const track = timeline.tracks[trackIndex]
-              const x = e.clientX - rect.left
-              for (const event of track.events) {
-                const eventX = timeToX(event.time)
-                const eventWidth = Math.max(event.duration * viewport.scale, 20)
-                if (x >= eventX && x <= eventX + eventWidth) {
-                  onEventDoubleClick?.(track.id, event.id)
-                  return
-                }
-              }
-            }
-          }}
+          onDoubleClick={handleCanvasDoubleClick}
         />
       </div>
     </div>

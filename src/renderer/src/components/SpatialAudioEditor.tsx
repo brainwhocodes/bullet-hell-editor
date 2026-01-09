@@ -9,25 +9,11 @@
 import { type CSSProperties } from 'react'
 import type { SpatialConfig } from '../types/audio'
 import { createDefaultSpatialConfig } from '../types/audio'
+import { colors } from '../theme/colors'
 
 export interface SpatialAudioEditorProps {
   config: SpatialConfig | null
   onChange: (config: SpatialConfig | null) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  crust: '#11111b',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -57,7 +43,7 @@ const styles: Record<string, CSSProperties> = {
   },
   toggleLabel: {
     fontSize: '11px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   toggleSwitch: {
     width: '36px',
@@ -96,7 +82,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     flex: 1,
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   input: {
     width: '80px',
@@ -132,7 +118,7 @@ const styles: Record<string, CSSProperties> = {
   },
   visualizationTitle: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '12px',
@@ -155,11 +141,11 @@ const styles: Record<string, CSSProperties> = {
     justifyContent: 'space-between',
     marginTop: '4px',
     fontSize: '9px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   hint: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '12px',
     fontStyle: 'italic',
   },

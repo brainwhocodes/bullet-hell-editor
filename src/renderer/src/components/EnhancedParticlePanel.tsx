@@ -11,22 +11,11 @@ import { useState, type CSSProperties } from 'react'
 import type { ParticleSystemConfig } from '../types/vfx'
 import { ParticleEmitterEditor } from './ParticleEmitterEditor'
 import { ParticlePropertyEditor } from './ParticlePropertyEditor'
+import { colors } from '../theme/colors'
 
 export interface EnhancedParticlePanelProps {
   config: ParticleSystemConfig
   onConfigChange: (updates: Partial<ParticleSystemConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -50,7 +39,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     flex: '0 0 100px',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   input: {
     flex: 1,
@@ -86,7 +75,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.base,
     border: `1px solid ${colors.surface0}`,
     borderRadius: '6px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     fontWeight: 500,
     cursor: 'pointer',
@@ -111,7 +100,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: '6px',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     cursor: 'pointer',
   },
 }

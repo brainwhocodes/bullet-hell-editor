@@ -18,18 +18,13 @@ import type {
   ScreenEffectConfig,
 } from '../types/vfx'
 import { VfxPreviewControls } from './VfxPreviewControls'
+import { colors } from '../theme/colors'
 
 export interface EnhancedVfxPreviewProps {
   config: VfxConfig
   type: VfxType
   width?: number
   height?: number
-}
-
-const colors = {
-  base: '#1e1e2e',
-  surface0: '#313244',
-  overlay: '#6c7086',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -469,7 +464,7 @@ export function EnhancedVfxPreview({
           const shakeX = (Math.random() - 0.5) * intensity * 2
           const shakeY = (Math.random() - 0.5) * intensity * 2
           ctx.translate(shakeX, shakeY)
-          ctx.strokeStyle = colors.overlay
+          ctx.strokeStyle = colors.overlay0
           ctx.lineWidth = 2
           ctx.strokeRect(centerX - 30, centerY - 30, 60, 60)
           break
@@ -492,7 +487,7 @@ export function EnhancedVfxPreview({
           break
         }
         default: {
-          ctx.fillStyle = colors.overlay
+          ctx.fillStyle = colors.overlay0
           ctx.font = '12px sans-serif'
           ctx.textAlign = 'center'
           ctx.fillText(`${cfg.effectType} effect`, centerX, centerY)

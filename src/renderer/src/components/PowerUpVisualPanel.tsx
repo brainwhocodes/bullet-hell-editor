@@ -6,6 +6,7 @@
 
 import { useCallback, type CSSProperties } from 'react'
 import type { PowerUpVisual, CollectionEffect, CollectionEffectType } from '../types/powerup'
+import { colors } from '../theme/colors'
 
 /**
  * Props for the PowerUpVisualPanel component.
@@ -18,14 +19,6 @@ export interface PowerUpVisualPanelProps {
   disabled?: boolean
 }
 
-const colors = {
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-}
-
 const styles: Record<string, CSSProperties> = {
   container: {
     padding: '16px',
@@ -36,7 +29,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '12px',
@@ -48,7 +41,7 @@ const styles: Record<string, CSSProperties> = {
     display: 'block',
     fontSize: '12px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '6px',
   },
   input: {
@@ -132,7 +125,7 @@ const styles: Record<string, CSSProperties> = {
   },
   sliderValue: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
     textAlign: 'right',
   },

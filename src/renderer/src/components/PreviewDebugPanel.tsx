@@ -1,31 +1,24 @@
 /**
  * Preview debug panel component.
  *
- * Displays detailed statistics and debug information.
+ * Displays detailed statistics and debug information during game preview,
+ * including FPS, bullet counts, enemy counts, score, time, and player stats.
  *
  * @module components/PreviewDebugPanel
  */
 
 import { type CSSProperties } from 'react'
 import type { PreviewState, PreviewStats } from '../types/preview'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the PreviewDebugPanel component.
+ */
 export interface PreviewDebugPanelProps {
+  /** Current game preview state including player, enemies, bullets, score */
   state: PreviewState
+  /** Performance and gameplay statistics */
   stats: PreviewStats
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -42,7 +35,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '2px 0',
   },
   label: {
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   value: {
     color: colors.text,
@@ -98,18 +91,33 @@ export function PreviewDebugPanel({ state, stats }: PreviewDebugPanelProps) {
       {player && (
         <>
           <div style={styles.row}>
-            <span style={styles.label}>HP</span>
-            <span style={styles.value}>{player.health}/{player.maxHealth}</span>
+            <span style={styles.label}>Lives</span>
+            <span style={{ ...styles.value, color: (player.lives ?? 0) > 1 ? colors.green : colors.red }}>
+              {player.lives ?? 0}
+            </span>
           </div>
-          <div style={styles.healthBar}>
-            <div
-              style={{
-                ...styles.healthFill,
-                width: `${healthPercent}%`,
-                backgroundColor: healthPercent > 30 ? colors.green : colors.red,
-              }}
-            />
+          <div style={styles.row}>
+            <span style={styles.label}>Bombs</span>
+            <span style={{ ...styles.value, color: (player.bombs ?? 0) > 0 ? colors.blue : colors.overlay0 }}>
+              {player.bombs ?? 0}
+            </span>
           </div>
+          <div style={styles.row}>
+            <span style={styles.label}>Power</span>
+            <span style={styles.value}>{player.power ?? 0}</span>
+          </div>
+          <div style={styles.row}>
+            <span style={styles.label}>Graze</span>
+            <span style={styles.value}>{state.grazeCount}</span>
+          </div>
+          {player.invulnerableTime && player.invulnerableTime > 0 && (
+            <div style={styles.row}>
+              <span style={styles.label}>Invuln</span>
+              <span style={{ ...styles.value, color: colors.yellow }}>
+                {(player.invulnerableTime / 1000).toFixed(1)}s
+              </span>
+            </div>
+          )}
         </>
       )}
     </div>

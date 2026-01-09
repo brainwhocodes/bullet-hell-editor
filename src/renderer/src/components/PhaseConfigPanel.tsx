@@ -1,24 +1,10 @@
 import { useState, type CSSProperties, type ChangeEvent } from 'react'
 import type { BossPhaseConfig, PhaseTransitionTrigger } from '../types/boss'
+import { colors } from '../theme/colors'
 
 export interface PhaseConfigPanelProps {
   phase: BossPhaseConfig | null
   onPhaseChange: (updates: Partial<BossPhaseConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  red: '#f38ba8',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  blue: '#89b4fa',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -64,7 +50,7 @@ const styles: Record<string, CSSProperties> = {
   placeholder: {
     padding: '32px 16px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '13px',
   },
   section: {
@@ -75,7 +61,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
   },
@@ -86,7 +72,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   input: {
     width: '100%',
@@ -151,7 +137,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'space-between',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginTop: '4px',
   },
   healthPreview: {
@@ -175,7 +161,7 @@ const styles: Record<string, CSSProperties> = {
   },
   infoText: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     lineHeight: 1.5,
   },
 }

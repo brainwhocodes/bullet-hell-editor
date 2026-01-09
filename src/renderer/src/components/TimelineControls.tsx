@@ -270,7 +270,8 @@ export function TimelineControls({
         <button
           style={styles.transportButton}
           onClick={handleGoToStart}
-          title="Go to Start"
+          title="Go to start"
+          data-testid="timeline-go-to-start"
         >
           ⏮
         </button>
@@ -286,6 +287,7 @@ export function TimelineControls({
             style={{ ...styles.transportButton, ...styles.transportButtonActive }}
             onClick={onPause}
             title="Pause"
+            data-testid="timeline-pause"
           >
             ⏸
           </button>
@@ -294,6 +296,7 @@ export function TimelineControls({
             style={styles.transportButton}
             onClick={onPlay}
             title="Play"
+            data-testid="timeline-play"
           >
             ▶
           </button>
@@ -302,6 +305,7 @@ export function TimelineControls({
           style={styles.transportButton}
           onClick={onStop}
           title="Stop"
+          data-testid="timeline-stop"
         >
           ⏹
         </button>
@@ -325,7 +329,8 @@ export function TimelineControls({
             ...(playbackState.looping ? styles.transportButtonActive : {}),
           }}
           onClick={onLoopToggle}
-          title={playbackState.looping ? 'Disable Loop' : 'Enable Loop'}
+          title="Toggle loop"
+          data-testid="timeline-loop-toggle"
         >
           🔁
         </button>
@@ -353,6 +358,7 @@ export function TimelineControls({
           style={styles.speedSelect}
           value={playbackState.speed}
           onChange={(e) => onSpeedChange(parseFloat(e.target.value))}
+          data-testid="timeline-speed-select"
         >
           {SPEED_OPTIONS.map((speed) => (
             <option key={speed} value={speed}>
@@ -370,6 +376,8 @@ export function TimelineControls({
             ...(snapSettings.enabled ? styles.snapButtonActive : {}),
           }}
           onClick={() => setShowSnapMenu(!showSnapMenu)}
+          title="Snap settings"
+          data-testid="timeline-snap-settings"
         >
           <span>🧲</span>
           <span>Snap</span>

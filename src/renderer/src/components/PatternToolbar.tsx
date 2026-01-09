@@ -1,4 +1,5 @@
 import { useState, useRef, type CSSProperties, type ChangeEvent } from 'react';
+import { colors } from '../theme/colors';
 
 export interface PatternToolbarProps {
   patternName: string;
@@ -9,18 +10,6 @@ export interface PatternToolbarProps {
   onDuplicate: () => void;
   disabled?: boolean;
 }
-
-const colors = {
-  base: '#1e1e2e',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
-};
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -40,7 +29,7 @@ const styles: Record<string, CSSProperties> = {
     minWidth: 0,
   },
   nameLabel: {
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '12px',
     fontWeight: 500,
     whiteSpace: 'nowrap',
@@ -64,7 +53,7 @@ const styles: Record<string, CSSProperties> = {
   },
   nameInputDisabled: {
     backgroundColor: colors.base,
-    color: colors.subtext,
+    color: colors.subtext0,
     cursor: 'not-allowed',
   },
   buttonGroup: {
@@ -90,7 +79,7 @@ const styles: Record<string, CSSProperties> = {
   },
   buttonDisabled: {
     backgroundColor: colors.base,
-    color: colors.subtext,
+    color: colors.subtext0,
     cursor: 'not-allowed',
     opacity: 0.6,
   },
@@ -147,7 +136,7 @@ const styles: Record<string, CSSProperties> = {
   },
   importLabelDisabled: {
     backgroundColor: colors.base,
-    color: colors.subtext,
+    color: colors.subtext0,
     cursor: 'not-allowed',
     opacity: 0.6,
     borderColor: colors.surface1,

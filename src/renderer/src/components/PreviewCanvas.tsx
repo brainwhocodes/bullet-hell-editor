@@ -16,26 +16,13 @@ import type {
   EffectEntity,
   DebugOverlayOptions,
 } from '../types/preview'
+import { colors } from '../theme/colors'
 
 export interface PreviewCanvasProps {
   state: PreviewState
   stats: PreviewStats
   width?: number
   height?: number
-}
-
-const colors = {
-  background: '#11111b',
-  grid: '#313244',
-  player: '#89b4fa',
-  playerHitbox: '#f38ba8',
-  playerGraze: 'rgba(137, 180, 250, 0.2)',
-  enemyBullet: '#f38ba8',
-  playerBullet: '#89b4fa',
-  enemy: '#fab387',
-  text: '#cdd6f4',
-  overlay: '#6c7086',
-  danger: 'rgba(243, 139, 168, 0.1)',
 }
 
 /**

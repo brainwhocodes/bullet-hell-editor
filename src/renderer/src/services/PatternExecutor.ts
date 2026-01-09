@@ -441,6 +441,7 @@ export class PatternExecutor {
       color,
       patternId,
       grazed: false,
+      motion, // Store motion config for runtime updates
     }
   }
 

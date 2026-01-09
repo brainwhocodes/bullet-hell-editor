@@ -7,6 +7,7 @@
  */
 
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
+import { colors } from '../theme/colors'
 
 export interface VfxPreviewControlsProps {
   isPlaying: boolean
@@ -19,20 +20,6 @@ export interface VfxPreviewControlsProps {
   onSeek: (time: number) => void
   loop: boolean
   onLoopChange: (loop: boolean) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -108,7 +95,7 @@ const styles: Record<string, CSSProperties> = {
   },
   timeDisplay: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     minWidth: '50px',
     textAlign: 'right',
     fontFamily: 'monospace',
@@ -126,7 +113,7 @@ const styles: Record<string, CSSProperties> = {
   },
   speedLabel: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   speedButtons: {
     display: 'flex',
@@ -137,7 +124,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '10px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -154,7 +141,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: `1px solid ${colors.surface0}`,
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',

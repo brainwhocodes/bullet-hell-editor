@@ -277,6 +277,7 @@ export function TrackList({
           <button
             style={styles.addButton}
             onClick={() => setShowAddMenu(!showAddMenu)}
+            data-testid="track-add-button"
           >
             + Add
           </button>
@@ -295,6 +296,7 @@ export function TrackList({
                     onMouseLeave={(e) => {
                       e.currentTarget.style.backgroundColor = 'transparent'
                     }}
+                    data-testid={`track-add-${type}`}
                   >
                     <span style={styles.menuIcon}>{info.icon}</span>
                     {info.label}
@@ -325,6 +327,7 @@ export function TrackList({
               onDragStart={(e) => handleDragStart(track.id, e)}
               onDragOver={handleDragOver}
               onDrop={(e) => handleDrop(index, e)}
+              data-testid={`track-item-${index}`}
             >
               <span style={styles.trackIcon}>{info.icon}</span>
               <span

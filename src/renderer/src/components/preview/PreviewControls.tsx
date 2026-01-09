@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { colors } from '../../theme/colors'
 
 export interface PreviewControlsProps {
   isPlaying: boolean;
@@ -9,18 +10,6 @@ export interface PreviewControlsProps {
   onReset: () => void;
   onSpeedChange: (speed: number) => void;
 }
-
-const colors = {
-  base: '#1e1e2e',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  red: '#f38ba8',
-};
 
 const speedOptions = [0.25, 0.5, 1, 2];
 
@@ -83,7 +72,7 @@ const styles: Record<string, CSSProperties> = {
     gap: '6px',
   },
   label: {
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '11px',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',

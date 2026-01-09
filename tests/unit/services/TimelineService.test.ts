@@ -489,6 +489,101 @@ describe('TimelineService', () => {
       expect(updated?.markers).toHaveLength(0)
     })
   })
+
+  describe('Level Integration', () => {
+    it('should create timeline suitable for level assignment', () => {
+      const timeline = TimelineService.create(projectId, 'Level 1 Timeline')
+
+      expect(timeline.id).toBeDefined()
+      expect(timeline.id.length).toBeGreaterThan(0)
+      expect(timeline.name).toBe('Level 1 Timeline')
+    })
+
+    it('should retrieve timeline by ID for level loading', () => {
+      const created = TimelineService.create(projectId, 'Level Timeline')
+      const timelineId = created.id
+
+      const retrieved = TimelineService.getById(projectId, timelineId)
+
+      expect(retrieved).toBeDefined()
+      expect(retrieved?.id).toBe(timelineId)
+    })
+
+    it('should return undefined for invalid timeline ID (level has stale reference)', () => {
+      const retrieved = TimelineService.getById(projectId, 'deleted-timeline-id')
+
+      expect(retrieved).toBeUndefined()
+    })
+
+    it('should delete timeline and allow level to detect missing reference', () => {
+      const timeline = TimelineService.create(projectId, 'To Be Deleted')
+      const timelineId = timeline.id
+
+      TimelineService.delete(projectId, timelineId)
+
+      const retrieved = TimelineService.getById(projectId, timelineId)
+      expect(retrieved).toBeUndefined()
+    })
+
+    it('should provide timeline with tracks for level events', () => {
+      const timeline = TimelineService.create(projectId, 'Level Timeline')
+      TimelineService.addTrack(projectId, timeline.id, 'Spawn Track', 'spawn')
+      TimelineService.addTrack(projectId, timeline.id, 'Audio Track', 'audio')
+
+      const retrieved = TimelineService.getById(projectId, timeline.id)
+
+      expect(retrieved?.tracks).toHaveLength(2)
+      expect(retrieved?.tracks[0].type).toBe('spawn')
+      expect(retrieved?.tracks[1].type).toBe('audio')
+    })
+
+    it('should allow adding spawn events for level entity spawning', () => {
+      const timeline = TimelineService.create(projectId, 'Level Timeline')
+      const track = TimelineService.addTrack(projectId, timeline.id, 'Enemies', 'spawn')
+
+      const event = TimelineService.addEvent(
+        projectId,
+        timeline.id,
+        track!.id,
+        'spawn',
+        5000,
+        { enemyId: 'enemy-basic', count: 3, spawnPointId: 'spawn-1' }
+      )
+
+      expect(event).toBeDefined()
+      expect(event?.data).toEqual({
+        enemyId: 'enemy-basic',
+        count: 3,
+        spawnPointId: 'spawn-1',
+      })
+    })
+
+    it('should maintain timeline state across multiple operations', () => {
+      const timeline = TimelineService.create(projectId, 'Complex Timeline')
+
+      // Add multiple tracks
+      const spawnTrack = TimelineService.addTrack(projectId, timeline.id, 'Spawns', 'spawn')
+      const audioTrack = TimelineService.addTrack(projectId, timeline.id, 'Audio', 'audio')
+      const vfxTrack = TimelineService.addTrack(projectId, timeline.id, 'VFX', 'vfx')
+
+      // Add events to spawn track
+      TimelineService.addEvent(projectId, timeline.id, spawnTrack!.id, 'spawn', 0)
+      TimelineService.addEvent(projectId, timeline.id, spawnTrack!.id, 'spawn', 5000)
+      TimelineService.addEvent(projectId, timeline.id, spawnTrack!.id, 'spawn', 10000)
+
+      // Add markers
+      TimelineService.addMarker(projectId, timeline.id, 0, 'Start')
+      TimelineService.addMarker(projectId, timeline.id, 30000, 'Mid Point')
+      TimelineService.addMarker(projectId, timeline.id, 60000, 'End')
+
+      // Retrieve and verify
+      const retrieved = TimelineService.getById(projectId, timeline.id)
+
+      expect(retrieved?.tracks).toHaveLength(3)
+      expect(retrieved?.tracks[0].events).toHaveLength(3)
+      expect(retrieved?.markers).toHaveLength(3)
+    })
+  })
 })
 
 describe('Timeline Types', () => {

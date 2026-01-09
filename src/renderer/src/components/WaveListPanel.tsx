@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { LevelWave } from '../types/level'
+import { colors } from '../theme/colors'
 
 export interface WaveListPanelProps {
   waves: LevelWave[]
@@ -8,20 +9,6 @@ export interface WaveListPanelProps {
   onWaveAdd: () => void
   onWaveRemove: (waveId: string) => void
   onWaveReorder: (fromIndex: number, toIndex: number) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -125,7 +112,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: '8px',
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   triggerBadge: {
     padding: '2px 6px',
@@ -152,7 +139,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -168,7 +155,7 @@ const styles: Record<string, CSSProperties> = {
   emptyState: {
     padding: '24px 16px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
   },
 }

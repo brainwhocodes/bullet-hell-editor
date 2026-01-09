@@ -10,26 +10,12 @@ import { useState, type CSSProperties } from 'react'
 import type { AudioConfig, PlaybackMode, FadeType, SpatialConfig, AudioCategory } from '../types/audio'
 import { SpatialAudioEditor } from './SpatialAudioEditor'
 import { AudioPresetSelector } from './AudioPresetSelector'
+import { colors } from '../theme/colors'
 
 export interface EnhancedAudioConfigPanelProps {
   config: AudioConfig
   category: AudioCategory
   onConfigChange: (updates: Partial<AudioConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  crust: '#11111b',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -49,7 +35,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '6px 6px 0 0',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '12px',
     fontWeight: 500,
     cursor: 'pointer',
@@ -89,7 +75,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     flex: 1,
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   input: {
     width: '80px',
@@ -139,7 +125,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -161,7 +147,7 @@ const styles: Record<string, CSSProperties> = {
   },
   hint: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
   twoColumn: {

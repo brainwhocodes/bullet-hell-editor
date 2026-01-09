@@ -1,43 +1,46 @@
 /**
  * Preview controls component.
  *
- * Provides playback controls and debug options for the preview.
+ * Provides playback controls (play, pause, stop, step), speed selection,
+ * and debug overlay toggles for the game preview.
  *
  * @module components/PreviewControls
  */
 
 import { type CSSProperties } from 'react'
 import type { PlaybackState, SpeedPreset, DebugOverlayOptions } from '../types/preview'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the PreviewControls component.
+ */
 export interface PreviewControlsProps {
+  /** Current playback state (playing, paused, stopped, stepping) */
   playbackState: PlaybackState
+  /** Current playback speed multiplier */
   speed: SpeedPreset
+  /** Debug overlay display options */
   debugOptions: DebugOverlayOptions
+  /** Whether the player is invincible (god mode) */
   invincibleMode: boolean
+  /** Whether to show the player entity */
   showPlayer: boolean
+  /** Callback to start playback */
   onPlay: () => void
+  /** Callback to pause playback */
   onPause: () => void
+  /** Callback to stop and reset playback */
   onStop: () => void
+  /** Callback to advance one frame */
   onStep: () => void
+  /** Callback when speed changes */
   onSpeedChange: (speed: SpeedPreset) => void
+  /** Callback when debug option toggles */
   onDebugOptionChange: (option: keyof DebugOverlayOptions, value: boolean) => void
+  /** Callback to toggle invincibility */
   onToggleInvincible: () => void
+  /** Callback to toggle player visibility */
   onTogglePlayer: () => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  crust: '#11111b',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -85,7 +88,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '10px',
     cursor: 'pointer',
   },
@@ -103,7 +106,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '10px',
     cursor: 'pointer',
     transition: 'all 0.1s ease',
@@ -136,7 +139,7 @@ function getStatusColor(state: PlaybackState): string {
     case 'stepping':
       return colors.blue
     default:
-      return colors.overlay
+      return colors.overlay0
   }
 }
 

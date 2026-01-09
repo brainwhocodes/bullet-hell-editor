@@ -1,25 +1,10 @@
 import { useState, type CSSProperties, type ChangeEvent } from 'react'
 import type { BossConfig, BossTier } from '../types/boss'
+import { colors } from '../theme/colors'
 
 export interface BossConfigPanelProps {
   boss: BossConfig | null
   onConfigChange: (updates: Partial<BossConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  peach: '#fab387',
-  mauve: '#cba6f7',
 }
 
 const tierColors: Record<BossTier, string> = {
@@ -69,7 +54,7 @@ const styles: Record<string, CSSProperties> = {
   },
   placeholderText: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   section: {
     marginBottom: '20px',
@@ -77,7 +62,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '12px',
@@ -88,7 +73,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     display: 'block',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '6px',
   },
   input: {
@@ -168,7 +153,7 @@ const styles: Record<string, CSSProperties> = {
   },
   statLabel: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   statValue: {
     fontSize: '13px',

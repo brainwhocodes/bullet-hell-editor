@@ -2,7 +2,6 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useProject, EditorType } from '../context/ProjectContext';
 import { useCommandHistoryContext } from '../context/CommandHistoryContext';
 import { Sidebar } from '../components/Sidebar';
-import { EditorTabs, type EditorTab } from '../components/EditorTabs';
 import { UndoRedoButtons } from '../components/UndoRedoButtons';
 import { AutosaveIndicator } from '../components/AutosaveIndicator';
 import { AssetManager } from './AssetManager';
@@ -103,21 +102,11 @@ const styles: Record<string, CSSProperties> = {
   },
 };
 
-// Sample data for demonstration
-const sampleTabs: EditorTab[] = [
-  { id: 'level-1', title: 'Level 1', type: 'level' },
-  { id: 'enemy-basic', title: 'Basic Enemy', type: 'enemy', isDirty: true },
-  { id: 'pattern-spiral', title: 'Spiral Pattern', type: 'pattern' },
-];
-
-
 export function Workspace({ children }: WorkspaceProps) {
   const { currentProject } = useProject();
   const { undo, redo, canUndo, canRedo } = useCommandHistoryContext();
   const [activeNavItem, setActiveNavItem] = useState<string>('levels');
   const [activeEditorType, setActiveEditorType] = useState<EditorType | null>(EditorType.Level);
-  const [tabs, setTabs] = useState<EditorTab[]>(sampleTabs);
-  const [activeTabId, setActiveTabId] = useState<string>(sampleTabs[0]?.id || '');
 
   // Autosave state
   // TODO: Replace with actual autosave hook integration
@@ -182,46 +171,15 @@ export function Workspace({ children }: WorkspaceProps) {
       return children;
     }
 
-    if (tabs.length === 0) {
-      return (
-        <div style={styles.emptyEditor}>
-          <div style={styles.emptyIcon}>&#9997;</div>
-          <div style={styles.emptyTitle}>No editors open</div>
-          <div style={styles.emptyDescription}>
-            Select an item from the sidebar to start editing
-          </div>
-        </div>
-      );
-    }
-
     return (
       <div style={styles.emptyEditor}>
-        <div style={styles.emptyIcon}>&#128196;</div>
-        <div style={styles.emptyTitle}>
-          {tabs.find((t) => t.id === activeTabId)?.title || 'Editor'}
-        </div>
+        <div style={styles.emptyIcon}>&#9997;</div>
+        <div style={styles.emptyTitle}>No editor selected</div>
         <div style={styles.emptyDescription}>
-          Editor content will appear here
+          Select an item from the sidebar to start editing
         </div>
       </div>
     );
-  };
-
-  const handleTabClick = (tabId: string) => {
-    setActiveTabId(tabId);
-  };
-
-  const handleTabClose = (tabId: string) => {
-    setTabs((prev) => {
-      const newTabs = prev.filter((t) => t.id !== tabId);
-      if (activeTabId === tabId && newTabs.length > 0) {
-        const firstTab = newTabs[0];
-        if (firstTab) {
-          setActiveTabId(firstTab.id);
-        }
-      }
-      return newTabs;
-    });
   };
 
   return (
@@ -230,13 +188,6 @@ export function Workspace({ children }: WorkspaceProps) {
 
       <div style={styles.mainArea}>
         <div style={styles.editorContainer}>
-          <EditorTabs
-            tabs={tabs}
-            activeTabId={activeTabId}
-            onTabClick={handleTabClick}
-            onTabClose={handleTabClose}
-          />
-
           <div style={styles.editorContent}>
             {renderEditorContent()}
           </div>

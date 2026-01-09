@@ -185,6 +185,7 @@ export function EmitterConfigPanel({
                 spreadAngle: config.spreadAngle,
                 fireRate: config.fireRate,
                 bulletSpeed: config.bulletSpeed,
+                startAngle: config.startAngle,
               })
             }
           />
@@ -205,6 +206,8 @@ export function EmitterConfigPanel({
                 bulletCount: config.bulletCount,
                 fireRate: config.fireRate,
                 bulletSpeed: config.bulletSpeed,
+                startAngle: config.startAngle,
+                endAngle: config.endAngle,
               })
             }
           />
@@ -225,6 +228,7 @@ export function EmitterConfigPanel({
                 bulletCount: config.bulletCount,
                 fireRate: config.fireRate,
                 bulletSpeed: config.bulletSpeed,
+                aimAtPlayer: config.aimAtPlayer,
               })
             }
           />
@@ -245,6 +249,7 @@ export function EmitterConfigPanel({
                 bulletCount: config.bulletCount,
                 fireRate: config.fireRate,
                 bulletSpeed: config.bulletSpeed,
+                rotationSpeed: config.rotationSpeed,
               })
             }
           />
@@ -264,6 +269,7 @@ export function EmitterConfigPanel({
                 bulletCount: config.bulletCount,
                 fireRate: config.fireRate,
                 bulletSpeed: config.bulletSpeed,
+                radius: config.radius,
               })
             }
           />

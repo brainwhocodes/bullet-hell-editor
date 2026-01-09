@@ -17,6 +17,7 @@ import type {
   ScreenEffectConfig,
   VfxType,
 } from '../types/vfx'
+import { colors } from '../theme/colors'
 
 export interface VfxPreviewProps {
   config: VfxConfig
@@ -25,12 +26,6 @@ export interface VfxPreviewProps {
   height?: number
   animate?: boolean
   showEmitter?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  surface0: '#313244',
-  overlay: '#6c7086',
 }
 
 const styles: Record<string, CSSProperties> = {

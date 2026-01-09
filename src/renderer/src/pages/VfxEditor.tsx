@@ -13,25 +13,10 @@ import { VfxService } from '../services/VfxService'
 import { VfxList } from '../components/VfxList'
 import { EnhancedVfxPreview } from '../components/EnhancedVfxPreview'
 import { VfxConfigPanel } from '../components/VfxConfigPanel'
+import { colors } from '../theme/colors'
 
 export interface VfxEditorProps {
   projectId: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -67,7 +52,7 @@ const styles: Record<string, CSSProperties> = {
   },
   headerSubtitle: {
     fontSize: '12px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
   headerActions: {
@@ -157,12 +142,12 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyText: {
     fontSize: '16px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '8px',
   },
   emptyHint: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     opacity: 0.7,
   },
   presetModal: {
@@ -213,7 +198,7 @@ const styles: Record<string, CSSProperties> = {
   },
   presetCardDescription: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   presetCardType: {
     fontSize: '10px',
@@ -228,7 +213,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '4px 8px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '18px',
     cursor: 'pointer',
   },
@@ -240,7 +225,7 @@ const styles: Record<string, CSSProperties> = {
   tagsTitle: {
     fontSize: '12px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '8px',
   },
   tagsList: {

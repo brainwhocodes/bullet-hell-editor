@@ -8,25 +8,11 @@
 
 import { useState, type CSSProperties } from 'react'
 import type { PlayerConfig, PlayerMovementConfig, DeathPenaltyConfig, PowerUpEffect } from '../types/player'
+import { colors } from '../theme/colors'
 
 export interface PlayerConfigPanelProps {
   config: PlayerConfig
   onConfigChange: (updates: Partial<PlayerConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -59,7 +45,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },
@@ -116,7 +102,7 @@ const styles: Record<string, CSSProperties> = {
   },
   sliderValue: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginTop: '4px',
   },
   select: {
@@ -174,7 +160,7 @@ export function PlayerConfigPanel({ config, onConfigChange }: PlayerConfigPanelP
     backgroundColor: activeTab === tab ? colors.surface0 : 'transparent',
     border: 'none',
     borderRadius: '6px',
-    color: activeTab === tab ? colors.text : colors.overlay,
+    color: activeTab === tab ? colors.text : colors.overlay0,
     fontSize: '12px',
     fontWeight: 500,
     cursor: 'pointer',
@@ -406,7 +392,7 @@ export function PlayerConfigPanel({ config, onConfigChange }: PlayerConfigPanelP
             />
             <span style={styles.checkboxLabel}>Diagonal Movement Correction</span>
           </div>
-          <div style={{ fontSize: '10px', color: colors.overlay, marginTop: '-8px' }}>
+          <div style={{ fontSize: '10px', color: colors.overlay0, marginTop: '-8px' }}>
             Normalize diagonal movement to prevent faster diagonal speed
           </div>
         </div>
@@ -487,7 +473,7 @@ export function PlayerConfigPanel({ config, onConfigChange }: PlayerConfigPanelP
       {activeTab === 'powerup' && (
         <div style={styles.section}>
           <div style={styles.sectionTitle}>Power-Up Effects</div>
-          <div style={{ fontSize: '11px', color: colors.overlay, marginBottom: '8px' }}>
+          <div style={{ fontSize: '11px', color: colors.overlay0, marginBottom: '8px' }}>
             Configure what happens when player collects a power-up
           </div>
 

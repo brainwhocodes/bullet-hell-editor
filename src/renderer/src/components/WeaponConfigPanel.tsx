@@ -8,6 +8,7 @@
 
 import { useState, type CSSProperties } from 'react'
 import type { WeaponConfig, ShotStream, ShotType } from '../types/player'
+import { colors } from '../theme/colors'
 
 export interface WeaponConfigPanelProps {
   weapons: WeaponConfig[]
@@ -17,23 +18,6 @@ export interface WeaponConfigPanelProps {
   onStreamAdd: (weaponId: string) => void
   onStreamUpdate: (weaponId: string, streamId: string, updates: Partial<ShotStream>) => void
   onStreamRemove: (weaponId: string, streamId: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
-  peach: '#fab387',
-  teal: '#94e2d5',
 }
 
 const shotTypeColors: Record<ShotType, string> = {
@@ -118,10 +102,10 @@ const styles: Record<string, CSSProperties> = {
   },
   streamCountBadge: {
     backgroundColor: colors.surface0,
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   expandIcon: {
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     transition: 'transform 0.15s ease',
   },
@@ -142,7 +126,7 @@ const styles: Record<string, CSSProperties> = {
     justifyContent: 'space-between',
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },
@@ -153,7 +137,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },
@@ -236,7 +220,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -255,7 +239,7 @@ const styles: Record<string, CSSProperties> = {
   emptyState: {
     padding: '32px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '13px',
   },
   fieldGroup: {
@@ -668,7 +652,7 @@ function StreamEditor({ stream, index, onUpdate, onRemove }: StreamEditorProps) 
                 }
                 min={0}
               />
-              <div style={{ fontSize: '10px', color: colors.overlay, marginTop: '4px' }}>
+              <div style={{ fontSize: '10px', color: colors.overlay0, marginTop: '4px' }}>
                 Higher values make bullets turn faster toward enemies
               </div>
             </div>

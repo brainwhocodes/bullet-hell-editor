@@ -43,6 +43,7 @@ import type {
   PlaybackState,
   SpeedPreset,
 } from '../types/preview'
+import type { PlayerConfig, WeaponConfig, ShotStream, AbilityConfig } from '../types/player'
 
 /**
  * Game runtime configuration.
@@ -121,6 +122,7 @@ export interface AssetLookup {
   getPattern: (patternId: string) => Pattern | undefined
   getEnemy: (enemyId: string) => { health: number; patterns: string[] } | undefined
   getBoss: (bossId: string) => { health: number; phases: number[] } | undefined
+  getTimeline: (timelineId: string) => Timeline | undefined
 }
 
 /**
@@ -154,6 +156,13 @@ export class GameRuntime {
     bomb: false,
   }
   private playerFireTimer: number = 0
+  private weaponFireTimers: Map<string, number> = new Map()
+
+  // Player configuration
+  private playerConfig: PlayerConfig | null = null
+  private bombCooldown: number = 0
+  private bombActive: boolean = false
+  private bombTimer: number = 0
 
   // Assets
   private assetLookup: AssetLookup | null = null
@@ -241,9 +250,12 @@ export class GameRuntime {
       // Audio playback would be handled here
     })
 
-    // VFX events
+    // VFX events - only handle events from timeline/script, not from EntityRuntime itself
     this.eventBus.on<VfxEventData>('vfx:play', (event) => {
-      this.entityRuntime.createVfx(event.vfxId, event.position)
+      // Avoid infinite loop: EntityRuntime.createVfx also emits vfx:play
+      if (event.source !== 'EntityRuntime') {
+        this.entityRuntime.createVfx(event.vfxId, event.position)
+      }
     })
   }
 
@@ -340,6 +352,14 @@ export class GameRuntime {
    */
   loadLevel(level: Level): void {
     this.levelSequencer.loadLevel(level)
+
+    // Load the associated timeline if one is configured
+    if (level.config.timelineId && this.assetLookup) {
+      const timeline = this.assetLookup.getTimeline(level.config.timelineId)
+      if (timeline) {
+        this.timelineExecutor.loadTimeline(timeline)
+      }
+    }
   }
 
   /**
@@ -366,17 +386,65 @@ export class GameRuntime {
   /**
    * Creates the player entity.
    */
-  createPlayer(position?: Vector2): void {
+  createPlayer(position?: Vector2, playerConfig?: PlayerConfig): void {
     const pos = position ?? {
       x: this.config.screenWidth / 2,
       y: this.config.screenHeight - 80,
     }
 
+    // Store player config for weapon/ability use
+    this.playerConfig = playerConfig ?? null
+
+    // Initialize weapon fire timers
+    this.weaponFireTimers.clear()
+    if (playerConfig?.weapons) {
+      for (const weapon of playerConfig.weapons) {
+        for (const stream of weapon.streams) {
+          this.weaponFireTimers.set(stream.id, 0)
+        }
+      }
+    }
+
+    // Use player config values or defaults
+    const lives = playerConfig?.startingLives ?? 3
+    const bombs = playerConfig?.abilities.find(a => a.type === 'bomb')?.startingStock ?? 3
+    const hitboxRadius = playerConfig?.hitbox.radius ?? 3
+
     this.entityRuntime.createPlayer(pos, {
-      lives: 3,
-      bombs: 3,
-      hitboxRadius: 3,
+      lives,
+      bombs,
+      hitboxRadius,
     })
+  }
+
+  /**
+   * Sets the player configuration.
+   */
+  setPlayerConfig(config: PlayerConfig): void {
+    this.playerConfig = config
+
+    // Re-initialize weapon fire timers
+    this.weaponFireTimers.clear()
+    for (const weapon of config.weapons) {
+      for (const stream of weapon.streams) {
+        this.weaponFireTimers.set(stream.id, 0)
+      }
+    }
+
+    // Update player entity if it exists
+    const player = this.entityRuntime.getPlayer()
+    if (player) {
+      player.hitboxRadius = config.hitbox.radius ?? 3
+      player.lives = config.startingLives
+      player.bombs = config.abilities.find(a => a.type === 'bomb')?.startingStock ?? 3
+    }
+  }
+
+  /**
+   * Gets the current player configuration.
+   */
+  getPlayerConfig(): PlayerConfig | null {
+    return this.playerConfig
   }
 
   /**
@@ -537,6 +605,9 @@ export class GameRuntime {
     this.entityRuntime.addBullets(patternResult.bullets)
     this.stats.bulletsSpawned += patternResult.bullets.length
 
+    // Update bullet motion for enemy bullets
+    this.updateBulletMotion(deltaTime, playerPosition)
+
     // Update entity runtime
     const entityResult = this.entityRuntime.update(deltaTime)
 
@@ -565,9 +636,11 @@ export class GameRuntime {
     if (!player?.active) return
 
     const dt = deltaTime / 1000
+
+    // Use PlayerConfig movement speeds if available
     const speed = this.input.focus
-      ? this.config.playerSpeedFocused
-      : this.config.playerSpeedNormal
+      ? (this.playerConfig?.movement.focusedSpeed ?? this.config.playerSpeedFocused)
+      : (this.playerConfig?.movement.baseSpeed ?? this.config.playerSpeedNormal)
 
     // Update player position
     player.position.x += this.input.movement.x * speed * dt
@@ -587,18 +660,195 @@ export class GameRuntime {
     // Update focus state
     player.focused = this.input.focus
 
-    // Player firing
+    // Player firing - use weapon config if available
     if (this.input.fire) {
-      this.playerFireTimer += deltaTime
-      const fireInterval = 1000 / this.config.playerFireRate
+      if (this.playerConfig?.weapons && this.playerConfig.weapons.length > 0) {
+        this.firePlayerWeapons(player, deltaTime)
+      } else {
+        // Fallback to default firing
+        this.playerFireTimer += deltaTime
+        const fireInterval = 1000 / this.config.playerFireRate
 
-      while (this.playerFireTimer >= fireInterval) {
-        this.playerFireTimer -= fireInterval
-        this.spawnPlayerBullet(player)
+        while (this.playerFireTimer >= fireInterval) {
+          this.playerFireTimer -= fireInterval
+          this.spawnPlayerBullet(player)
+        }
       }
     } else {
       this.playerFireTimer = 0
+      // Reset all weapon timers
+      for (const key of this.weaponFireTimers.keys()) {
+        this.weaponFireTimers.set(key, 0)
+      }
     }
+
+    // Handle bomb ability
+    this.updateBomb(player, deltaTime)
+  }
+
+  /**
+   * Fires all player weapons based on config.
+   */
+  private firePlayerWeapons(player: PlayerEntity, deltaTime: number): void {
+    if (!this.playerConfig?.weapons) return
+
+    for (const weapon of this.playerConfig.weapons) {
+      // Skip weapons that require more power than player has
+      if (weapon.powerRequired > player.power) continue
+
+      for (const stream of weapon.streams) {
+        const timerId = stream.id
+        let timer = this.weaponFireTimers.get(timerId) ?? 0
+        timer += deltaTime
+
+        const fireInterval = 1000 / stream.fireRate
+
+        while (timer >= fireInterval) {
+          timer -= fireInterval
+          this.spawnPlayerBulletFromStream(player, stream)
+        }
+
+        this.weaponFireTimers.set(timerId, timer)
+      }
+    }
+  }
+
+  /**
+   * Spawns player bullets from a weapon stream.
+   */
+  private spawnPlayerBulletFromStream(player: PlayerEntity, stream: ShotStream): void {
+    const baseX = player.position.x + stream.offsetX
+    const baseY = player.position.y + stream.offsetY
+    const baseAngle = (stream.angle * Math.PI) / 180 // Convert to radians
+
+    if (stream.type === 'spread' && stream.spreadCount > 1) {
+      // Spread shot - fire multiple bullets in a fan pattern
+      const totalSpread = (stream.spreadAngle * Math.PI) / 180
+      const startAngle = baseAngle - totalSpread / 2
+
+      for (let i = 0; i < stream.spreadCount; i++) {
+        const angle = startAngle + (totalSpread * i) / (stream.spreadCount - 1)
+        this.createPlayerBullet(baseX, baseY, angle, stream)
+      }
+    } else {
+      // Single shot (straight, homing, laser, wave all start the same)
+      this.createPlayerBullet(baseX, baseY, baseAngle, stream)
+    }
+  }
+
+  /**
+   * Creates a single player bullet.
+   */
+  private createPlayerBullet(x: number, y: number, angle: number, stream: ShotStream): void {
+    const bullet: BulletEntity = {
+      id: `player-bullet-${this.frame}-${Math.random().toString(36).slice(2, 6)}`,
+      type: 'bullet',
+      position: { x, y },
+      velocity: {
+        x: Math.cos(angle) * stream.bulletSpeed,
+        y: Math.sin(angle) * stream.bulletSpeed,
+      },
+      rotation: angle,
+      scale: 1,
+      active: true,
+      age: 0,
+      source: 'player',
+      damage: stream.damage,
+      hitboxRadius: 4,
+      visualRadius: 6,
+      color: '#89b4fa',
+      grazed: false,
+      // Store motion config for homing bullets
+      motion: stream.type === 'homing' ? {
+        type: 'homing',
+        homingStrength: stream.homingStrength,
+        initialSpeed: stream.bulletSpeed,
+        finalSpeed: stream.bulletSpeed,
+        speedCurve: 'constant',
+        acceleration: 0,
+        curvature: 0,
+        waveAmplitude: 0,
+        waveFrequency: 0,
+        spiralExpansion: 0,
+        rotationSpeed: 0,
+        inheritAngle: true,
+      } : undefined,
+    }
+
+    this.entityRuntime.addBullets([bullet])
+  }
+
+  /**
+   * Updates bomb state and handles bomb activation.
+   */
+  private updateBomb(player: PlayerEntity, deltaTime: number): void {
+    // Update cooldown
+    if (this.bombCooldown > 0) {
+      this.bombCooldown -= deltaTime
+    }
+
+    // Update active bomb
+    if (this.bombActive) {
+      this.bombTimer -= deltaTime
+      if (this.bombTimer <= 0) {
+        this.bombActive = false
+      }
+    }
+
+    // Check for bomb activation
+    if (this.input.bomb && !this.bombActive && this.bombCooldown <= 0 && player.bombs > 0) {
+      this.activateBomb(player)
+    }
+  }
+
+  /**
+   * Activates the player's bomb ability.
+   */
+  private activateBomb(player: PlayerEntity): void {
+    const bombAbility = this.playerConfig?.abilities.find(a => a.type === 'bomb')
+    if (!bombAbility && player.bombs <= 0) return
+
+    player.bombs--
+    this.bombActive = true
+    this.bombTimer = (bombAbility?.duration ?? 1.5) * 1000
+    this.bombCooldown = (bombAbility?.cooldown ?? 0) * 1000
+
+    // Grant invincibility if configured
+    if (bombAbility?.grantsInvincibility) {
+      player.invulnerableTime = (bombAbility.invincibilityDuration ?? 2) * 1000
+    }
+
+    // Clear enemy bullets if configured
+    if (bombAbility?.clearsBullets !== false) {
+      this.entityRuntime.clearBullets()
+    }
+
+    // Damage enemies within radius
+    const radius = bombAbility?.radius ?? 300
+    const damage = bombAbility?.damage ?? 100
+    const enemies = this.entityRuntime.getEntitiesByType('enemy')
+
+    for (const enemy of enemies) {
+      const dx = enemy.position.x - player.position.x
+      const dy = enemy.position.y - player.position.y
+      const dist = Math.sqrt(dx * dx + dy * dy)
+
+      if (dist < radius) {
+        this.entityRuntime.damageEnemy(enemy.id, damage)
+      }
+    }
+
+    // Create VFX
+    this.entityRuntime.createVfx('bomb', player.position, this.bombTimer)
+
+    // Emit event
+    this.eventBus.emit('player:bomb', {
+      timestamp: Date.now(),
+      entityId: 'player',
+      entityType: 'player',
+      position: player.position,
+      source: 'GameRuntime',
+    })
   }
 
   /**
@@ -747,6 +997,43 @@ export class GameRuntime {
   }
 
   /**
+   * Updates bullet motion based on motion config.
+   */
+  private updateBulletMotion(deltaTime: number, playerPosition?: Vector2): void {
+    const bullets = this.entityRuntime.getEntitiesByType('bullet') as unknown as BulletEntity[]
+
+    for (const bullet of bullets) {
+      if (!bullet.active || bullet.source !== 'enemy' || !bullet.motion) continue
+
+      // Apply motion type
+      this.patternExecutor.updateBulletMotion(bullet, bullet.motion, deltaTime)
+
+      // Handle homing motion separately (needs player position)
+      if (bullet.motion.type === 'homing' && playerPosition) {
+        const dx = playerPosition.x - bullet.position.x
+        const dy = playerPosition.y - bullet.position.y
+        const targetAngle = Math.atan2(dy, dx)
+        const currentAngle = Math.atan2(bullet.velocity.y, bullet.velocity.x)
+
+        // Calculate angle difference
+        let angleDiff = targetAngle - currentAngle
+        while (angleDiff > Math.PI) angleDiff -= 2 * Math.PI
+        while (angleDiff < -Math.PI) angleDiff += 2 * Math.PI
+
+        // Apply homing turn
+        const maxTurn = bullet.motion.homingStrength * (deltaTime / 1000)
+        const turn = Math.sign(angleDiff) * Math.min(Math.abs(angleDiff), maxTurn)
+        const newAngle = currentAngle + turn
+
+        // Update velocity direction
+        const speed = Math.sqrt(bullet.velocity.x ** 2 + bullet.velocity.y ** 2)
+        bullet.velocity.x = Math.cos(newAngle) * speed
+        bullet.velocity.y = Math.sin(newAngle) * speed
+      }
+    }
+  }
+
+  /**
    * Updates pattern positions to follow enemies.
    */
   private updateEnemyPatternPositions(): void {
@@ -839,6 +1126,16 @@ export class GameRuntime {
     this.frame = 0
     this.elapsedTime = 0
     this.playerFireTimer = 0
+
+    // Reset weapon timers
+    for (const key of this.weaponFireTimers.keys()) {
+      this.weaponFireTimers.set(key, 0)
+    }
+
+    // Reset bomb state
+    this.bombCooldown = 0
+    this.bombActive = false
+    this.bombTimer = 0
 
     // Reset stats
     this.stats = {

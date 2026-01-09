@@ -1,22 +1,12 @@
 import { type CSSProperties } from 'react'
 import type { LevelConfig, LevelEndCondition } from '../types/level'
+import type { Timeline } from '../types/timeline'
+import { colors } from '../theme/colors'
 
 export interface LevelConfigPanelProps {
   level: LevelConfig
   onConfigChange: (updates: Partial<LevelConfig>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
+  timelines?: Timeline[]
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -40,7 +30,7 @@ const styles: Record<string, CSSProperties> = {
   },
   subtitle: {
     fontSize: '12px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
   content: {
@@ -54,7 +44,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '12px',
@@ -65,7 +55,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     display: 'block',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '6px',
   },
   input: {
@@ -125,7 +115,7 @@ const styles: Record<string, CSSProperties> = {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
   toggle: {
@@ -159,7 +149,7 @@ const styles: Record<string, CSSProperties> = {
     borderRadius: '6px',
     border: `1px solid ${colors.blue}30`,
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '12px',
   },
 }
@@ -171,8 +161,8 @@ const endConditionOptions: { value: LevelEndCondition; label: string }[] = [
   { value: 'score', label: 'Score Target Reached' },
 ]
 
-export function LevelConfigPanel({ level, onConfigChange }: LevelConfigPanelProps) {
-  const handleInputChange = (field: keyof LevelConfig, value: string | number | boolean) => {
+export function LevelConfigPanel({ level, onConfigChange, timelines = [] }: LevelConfigPanelProps) {
+  const handleInputChange = (field: keyof LevelConfig, value: string | number | boolean | null) => {
     onConfigChange({ [field]: value })
   }
 
@@ -400,6 +390,38 @@ export function LevelConfigPanel({ level, onConfigChange }: LevelConfigPanelProp
               <span>100%</span>
             </div>
           </div>
+        </div>
+
+        {/* Timeline Settings */}
+        <div style={styles.section}>
+          <div style={styles.sectionTitle}>Timeline</div>
+
+          <div style={styles.infoBox}>
+            Timelines provide scripted events like spawns, patterns, audio, and VFX triggers during gameplay.
+          </div>
+
+          <div style={styles.field}>
+            <label style={styles.label}>Assigned Timeline</label>
+            <select
+              data-testid="level-timeline-select"
+              style={styles.select}
+              value={level.timelineId || ''}
+              onChange={(e) => handleInputChange('timelineId', e.target.value || null)}
+            >
+              <option value="">No Timeline</option>
+              {timelines.map((timeline) => (
+                <option key={timeline.id} value={timeline.id}>
+                  {timeline.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {level.timelineId && (
+            <div style={styles.infoBox}>
+              Timeline will run automatically when the level starts.
+            </div>
+          )}
         </div>
       </div>
     </div>

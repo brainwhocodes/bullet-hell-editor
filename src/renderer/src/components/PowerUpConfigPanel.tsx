@@ -16,6 +16,7 @@ import type {
 } from '../types/powerup'
 import { RARITY_COLORS, CATEGORY_ICONS, createDefaultStatModifier } from '../types/powerup'
 import { getModifierDescription } from '../utils/powerupValidation'
+import { colors } from '../theme/colors'
 
 /**
  * Props for the PowerUpConfigPanel component.
@@ -24,19 +25,6 @@ export interface PowerUpConfigPanelProps {
   config: PowerUpConfig
   onConfigChange: (updates: Partial<PowerUpConfig>) => void
   disabled?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
-  green: '#a6e3a1',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -49,7 +37,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '12px',
@@ -61,7 +49,7 @@ const styles: Record<string, CSSProperties> = {
     display: 'block',
     fontSize: '12px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '6px',
   },
   input: {
@@ -164,7 +152,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: `1px dashed ${colors.surface1}`,
     borderRadius: '6px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',

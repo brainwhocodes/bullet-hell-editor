@@ -7,6 +7,7 @@
 import { useRef, useEffect, type CSSProperties } from 'react'
 import type { PowerUpConfig } from '../types/powerup'
 import { RARITY_COLORS } from '../types/powerup'
+import { colors } from '../theme/colors'
 
 /**
  * Props for the PowerUpPreview component.
@@ -15,15 +16,6 @@ export interface PowerUpPreviewProps {
   config: PowerUpConfig | null
   showGrid?: boolean
   animate?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  grid: '#2a2a3c',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -50,7 +42,7 @@ const styles: Record<string, CSSProperties> = {
   },
   infoItem: {
     fontSize: '11px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   noSelection: {
     display: 'flex',
@@ -68,7 +60,7 @@ const styles: Record<string, CSSProperties> = {
   },
   noSelectionText: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
 }
 

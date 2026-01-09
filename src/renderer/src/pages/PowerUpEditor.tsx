@@ -1,7 +1,8 @@
 /**
  * Power-up editor page component.
  *
- * Provides a comprehensive interface for creating and editing power-ups.
+ * Provides a comprehensive interface for creating and editing power-ups,
+ * including visual configuration and collection effects.
  *
  * @module pages/PowerUpEditor
  */
@@ -13,20 +14,14 @@ import { PowerUpConfigPanel } from '../components/PowerUpConfigPanel'
 import { PowerUpVisualPanel } from '../components/PowerUpVisualPanel'
 import powerUpService from '../services/PowerUpService'
 import type { PowerUp, PowerUpConfig, PowerUpVisual, CollectionEffect } from '../types/powerup'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the PowerUpEditor component.
+ */
 export interface PowerUpEditorProps {
+  /** ID of the current project */
   projectId: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -68,7 +63,7 @@ const styles: Record<string, CSSProperties> = {
   nameLabel: {
     fontSize: '13px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     flexShrink: 0,
   },
   nameInput: {
@@ -129,7 +124,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '10px 16px',
     border: 'none',
     backgroundColor: 'transparent',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     fontWeight: 500,
     cursor: 'pointer',
@@ -142,7 +137,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.mantle,
   },
   tabHover: {
-    color: colors.subtext,
+    color: colors.subtext0,
     backgroundColor: '#252536',
   },
   noSelection: {
@@ -161,7 +156,7 @@ const styles: Record<string, CSSProperties> = {
   },
   noSelectionText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
 }
 

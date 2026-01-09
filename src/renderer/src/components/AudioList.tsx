@@ -9,6 +9,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { AudioAsset, AudioCategory } from '../types/audio'
 import { AUDIO_CATEGORY_INFO } from '../types/audio'
+import { colors } from '../theme/colors'
 
 export interface AudioListProps {
   audio: AudioAsset[]
@@ -17,24 +18,6 @@ export interface AudioListProps {
   onAudioAdd: (category: AudioCategory) => void
   onAudioDelete: (audioId: string) => void
   onAudioDuplicate: (audioId: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
-  peach: '#fab387',
-  teal: '#94e2d5',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -75,7 +58,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '10px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -124,7 +107,7 @@ const styles: Record<string, CSSProperties> = {
   },
   itemMeta: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '2px',
   },
   itemActions: {
@@ -141,7 +124,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -190,12 +173,12 @@ const styles: Record<string, CSSProperties> = {
   },
   placeholder: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontStyle: 'italic',
   },
   duration: {
     fontSize: '10px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
 }
 

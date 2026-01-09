@@ -197,6 +197,8 @@ export interface LevelConfig {
   musicId: string | null
   /** Music volume (0-1) */
   musicVolume: number
+  /** Timeline ID for scripted events (null = no timeline) */
+  timelineId: string | null
 }
 
 /**
@@ -232,6 +234,7 @@ export function createDefaultLevelConfig(id: string): LevelConfig {
     hasCheckpoints: false,
     musicId: null,
     musicVolume: 0.8,
+    timelineId: null,
   }
 }
 

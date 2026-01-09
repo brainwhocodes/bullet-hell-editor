@@ -2,31 +2,13 @@ import { useRef, useEffect, useState, useCallback, type CSSProperties } from 're
 import { PreviewEngine, type PreviewState, type Bullet } from '../utils/PreviewEngine';
 import { PreviewControls } from './preview';
 import type { PatternData } from '../services/PatternService';
+import { colors } from '../theme/colors';
 
 export interface PatternCanvasProps {
   patternName?: string;
   patternId?: string;
   patternData?: PatternData;
 }
-
-// Catppuccin Mocha colors
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#6c7086',
-  mauve: '#cba6f7',
-  pink: '#f5c2e7',
-  blue: '#89b4fa',
-  sapphire: '#74c7ec',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  peach: '#fab387',
-  red: '#f38ba8',
-};
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -71,7 +53,7 @@ const styles: Record<string, CSSProperties> = {
   },
   placeholderDescription: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
     maxWidth: '320px',
   },
   controlsBar: {
@@ -89,7 +71,7 @@ const styles: Record<string, CSSProperties> = {
   },
   infoLabel: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   infoValue: {
     fontSize: '12px',

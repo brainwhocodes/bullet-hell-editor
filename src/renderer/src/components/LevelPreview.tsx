@@ -1,26 +1,12 @@
 import { useRef, useEffect, type CSSProperties } from 'react'
 import type { LevelConfig, LevelWave, SpawnPoint } from '../types/level'
+import { colors } from '../theme/colors'
 
 export interface LevelPreviewProps {
   level: LevelConfig
   selectedWaveIndex: number
   showSpawnPoints: boolean
   onSpawnPointClick?: (spawnPointId: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -66,7 +52,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     justifyContent: 'space-between',
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '4px',
   },
   waveBar: {
@@ -114,7 +100,7 @@ const styles: Record<string, CSSProperties> = {
   },
   waveMeta: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   waveMetaSelected: {
     color: 'rgba(0,0,0,0.6)',
@@ -126,7 +112,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.mantle,
     borderRadius: '6px',
     fontSize: '11px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   stat: {
     display: 'flex',
@@ -184,7 +170,7 @@ export function LevelPreview({
 
     // Draw play area boundary
     const padding = 20
-    ctx.strokeStyle = colors.overlay
+    ctx.strokeStyle = colors.overlay0
     ctx.lineWidth = 2
     ctx.setLineDash([5, 5])
     ctx.strokeRect(padding, padding, canvas.width - padding * 2, canvas.height - padding * 2)

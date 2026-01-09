@@ -8,6 +8,7 @@
 
 import { useState, type CSSProperties } from 'react'
 import type { Vfx, VfxType } from '../types/vfx'
+import { colors } from '../theme/colors'
 
 export interface VfxListProps {
   vfx: Vfx[]
@@ -16,25 +17,6 @@ export interface VfxListProps {
   onVfxAdd: (type: VfxType) => void
   onVfxDelete: (vfxId: string) => void
   onVfxDuplicate: (vfxId: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
-  peach: '#fab387',
-  teal: '#94e2d5',
-  pink: '#f5c2e7',
 }
 
 const VFX_TYPE_INFO: Record<VfxType, { label: string; icon: string; color: string }> = {
@@ -117,7 +99,7 @@ const styles: Record<string, CSSProperties> = {
   filterLabel: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '8px',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
@@ -132,7 +114,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: `1px solid ${colors.surface0}`,
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '11px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -150,7 +132,7 @@ const styles: Record<string, CSSProperties> = {
   listEmpty: {
     padding: '24px 16px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
   },
   item: {
@@ -192,7 +174,7 @@ const styles: Record<string, CSSProperties> = {
   },
   itemType: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '2px',
   },
   itemActions: {
@@ -209,7 +191,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',

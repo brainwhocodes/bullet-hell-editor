@@ -2,7 +2,8 @@
  * Game preview page.
  *
  * Main interface for testing patterns, enemies, and levels in real-time.
- * Uses GameRuntime for full game simulation.
+ * Uses GameRuntime for full game simulation with player input handling,
+ * pattern execution, and entity management.
  *
  * @module pages/GamePreview
  */
@@ -29,26 +30,22 @@ import patternService, { type Pattern } from '../services/PatternService'
 import enemyService, { type Enemy } from '../services/EnemyService'
 import bossService from '../services/BossService'
 import levelService from '../services/LevelService'
+import timelineService from '../services/TimelineService'
+import { PlayerService } from '../services/PlayerService'
 import type { Level } from '../types/level'
 import type { Boss } from '../types/boss'
+import type { Timeline } from '../types/timeline'
+import type { Player } from '../types/player'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the GamePreview component.
+ */
 export interface GamePreviewProps {
+  /** ID of the current project */
   projectId: string
+  /** Optional context specifying what to preview (pattern, enemy, level, etc.) */
   context?: PreviewContext
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -111,12 +108,12 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.base,
     borderRadius: '6px',
     fontSize: '10px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   sectionTitle: {
     fontSize: '10px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '6px',
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
@@ -191,11 +188,15 @@ function gameStateToPreviewState(
           age: 0,
           health: gameState.player.health,
           maxHealth: gameState.player.maxHealth,
-          invincibilityFrames: gameState.player.invincibilityFrames,
-          firing: gameState.player.firing,
+          invincibilityFrames: gameState.player.invulnerableTime,
+          firing: false,
           focused: gameState.player.focused,
           hitboxRadius: gameState.player.hitboxRadius,
-          grazeRadius: gameState.player.grazeRadius,
+          grazeRadius: 24, // Default graze radius from EntityRuntime
+          lives: gameState.player.lives,
+          bombs: gameState.player.bombs,
+          power: gameState.player.power,
+          invulnerableTime: gameState.player.invulnerableTime,
         }
       : null,
     enemies: gameState.enemies.map((e) => ({
@@ -245,7 +246,17 @@ export function GamePreview({ projectId, context }: GamePreviewProps) {
   const [enemies, setEnemies] = useState<Enemy[]>([])
   const [bosses, setBosses] = useState<Boss[]>([])
   const [levels, setLevels] = useState<Level[]>([])
+  const [timelines, setTimelines] = useState<Timeline[]>([])
+  const [players, setPlayers] = useState<Player[]>([])
   const [selectedLevelId, setSelectedLevelId] = useState<string | null>(null)
+  const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null)
+
+  // Get selected player config
+  const selectedPlayerConfig = useMemo(() => {
+    if (!selectedPlayerId) return undefined
+    const player = players.find(p => p.id === selectedPlayerId)
+    return player?.config
+  }, [selectedPlayerId, players])
 
   // Create asset lookup for runtime
   const assetLookup = useMemo((): AssetLookup => ({
@@ -272,7 +283,11 @@ export function GamePreview({ projectId, context }: GamePreviewProps) {
         })),
       }
     },
-  }), [patterns, enemies, bosses])
+    getTimeline: (id: string) => {
+      const timeline = timelines.find((t) => t.id === id)
+      return timeline || undefined
+    },
+  }), [patterns, enemies, bosses, timelines])
 
   // Use GameRuntime hook with asset lookup
   const {
@@ -289,28 +304,46 @@ export function GamePreview({ projectId, context }: GamePreviewProps) {
     runtime,
     loadLevel,
     registerPattern,
+    setPlayerConfig,
   } = useGameRuntime({
     config: { screenWidth: 480, screenHeight: 640 },
     autoCreatePlayer: true,
     assetLookup,
+    playerConfig: selectedPlayerConfig,
   })
 
   // Load project data on mount
   useEffect(() => {
     const loadProjectData = async () => {
-      const [loadedPatterns, loadedEnemies, loadedBosses, loadedLevels] = await Promise.all([
+      const [loadedPatterns, loadedEnemies, loadedBosses, loadedLevels, loadedTimelines] = await Promise.all([
         patternService.getPatterns(projectId),
         enemyService.getEnemies(projectId),
         bossService.getBosses(projectId),
         levelService.getLevels(projectId),
+        timelineService.getAll(projectId),
       ])
+      const loadedPlayers = PlayerService.getAll(projectId)
       setPatterns(loadedPatterns)
       setEnemies(loadedEnemies)
       setBosses(loadedBosses)
       setLevels(loadedLevels)
+      setTimelines(loadedTimelines)
+      setPlayers(loadedPlayers)
+
+      // Auto-select first player if available
+      if (loadedPlayers.length > 0) {
+        setSelectedPlayerId(loadedPlayers[0].id)
+      }
     }
     loadProjectData()
   }, [projectId])
+
+  // Update player config when selection changes
+  useEffect(() => {
+    if (selectedPlayerConfig && runtime) {
+      setPlayerConfig(selectedPlayerConfig)
+    }
+  }, [selectedPlayerConfig, runtime, setPlayerConfig])
 
   // Register all patterns with runtime when they load
   useEffect(() => {
@@ -588,6 +621,29 @@ export function GamePreview({ projectId, context }: GamePreviewProps) {
             onTogglePlayer={handleTogglePlayer}
           />
 
+          {/* Player Selector */}
+          <div style={styles.section} data-testid="player-selector-section">
+            <div style={styles.sectionTitle}>Player</div>
+            <select
+              style={styles.levelSelect}
+              value={selectedPlayerId || ''}
+              onChange={(e) => setSelectedPlayerId(e.target.value || null)}
+              data-testid="player-select"
+            >
+              <option value="">Default player</option>
+              {players.map((player) => (
+                <option key={player.id} value={player.id}>{player.name}</option>
+              ))}
+            </select>
+            {selectedPlayerConfig && (
+              <div style={{ marginTop: '6px', fontSize: '9px', color: colors.subtext }}>
+                Speed: {selectedPlayerConfig.movement.baseSpeed} |
+                Weapons: {selectedPlayerConfig.weapons.length} |
+                Bombs: {selectedPlayerConfig.abilities.find(a => a.type === 'bomb')?.startingStock ?? 0}
+              </div>
+            )}
+          </div>
+
           {/* Level Selector */}
           {levels.length > 0 && (
             <div style={styles.section}>
@@ -596,6 +652,7 @@ export function GamePreview({ projectId, context }: GamePreviewProps) {
                 style={styles.levelSelect}
                 value={selectedLevelId || ''}
                 onChange={(e) => e.target.value && handleLevelSelect(e.target.value)}
+                data-testid="level-select"
               >
                 <option value="">Select level...</option>
                 {levels.map((level) => (

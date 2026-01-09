@@ -392,6 +392,86 @@ describe('LevelService', () => {
     })
   })
 
+  describe('Timeline Binding', () => {
+    it('should assign a timeline to a level', async () => {
+      const level = await levelService.createLevel('project-1', 'Test Level')
+
+      const updated = await levelService.updateLevelConfig(level.id, {
+        timelineId: 'timeline-123',
+      })
+
+      expect(updated.config.timelineId).toBe('timeline-123')
+    })
+
+    it('should start with no timeline assigned', async () => {
+      const level = await levelService.createLevel('project-1', 'Test Level')
+
+      expect(level.config.timelineId).toBeNull()
+    })
+
+    it('should allow clearing timeline assignment', async () => {
+      const level = await levelService.createLevel('project-1', 'Test Level')
+      await levelService.updateLevelConfig(level.id, { timelineId: 'timeline-123' })
+
+      const updated = await levelService.updateLevelConfig(level.id, {
+        timelineId: null,
+      })
+
+      expect(updated.config.timelineId).toBeNull()
+    })
+
+    it('should preserve timeline assignment when updating other config', async () => {
+      const level = await levelService.createLevel('project-1', 'Test Level')
+      await levelService.updateLevelConfig(level.id, { timelineId: 'timeline-123' })
+
+      const updated = await levelService.updateLevelConfig(level.id, {
+        name: 'Updated Name',
+        difficulty: 8,
+      })
+
+      expect(updated.config.timelineId).toBe('timeline-123')
+      expect(updated.config.name).toBe('Updated Name')
+      expect(updated.config.difficulty).toBe(8)
+    })
+
+    it('should not share timeline assignments between levels', async () => {
+      const level1 = await levelService.createLevel('project-1', 'Level 1')
+      const level2 = await levelService.createLevel('project-1', 'Level 2')
+
+      await levelService.updateLevelConfig(level1.id, { timelineId: 'timeline-1' })
+      await levelService.updateLevelConfig(level2.id, { timelineId: 'timeline-2' })
+
+      const retrieved1 = await levelService.getLevel(level1.id)
+      const retrieved2 = await levelService.getLevel(level2.id)
+
+      expect(retrieved1?.config.timelineId).toBe('timeline-1')
+      expect(retrieved2?.config.timelineId).toBe('timeline-2')
+    })
+
+    it('should allow multiple levels to reference the same timeline', async () => {
+      const level1 = await levelService.createLevel('project-1', 'Level 1')
+      const level2 = await levelService.createLevel('project-1', 'Level 2')
+
+      await levelService.updateLevelConfig(level1.id, { timelineId: 'shared-timeline' })
+      await levelService.updateLevelConfig(level2.id, { timelineId: 'shared-timeline' })
+
+      const retrieved1 = await levelService.getLevel(level1.id)
+      const retrieved2 = await levelService.getLevel(level2.id)
+
+      expect(retrieved1?.config.timelineId).toBe('shared-timeline')
+      expect(retrieved2?.config.timelineId).toBe('shared-timeline')
+    })
+
+    it('should preserve timeline assignment when duplicating level', async () => {
+      const original = await levelService.createLevel('project-1', 'Original')
+      await levelService.updateLevelConfig(original.id, { timelineId: 'timeline-123' })
+
+      const duplicate = await levelService.duplicateLevel(original.id)
+
+      expect(duplicate.config.timelineId).toBe('timeline-123')
+    })
+  })
+
   describe('getLevelStats', () => {
     it('should calculate level statistics', async () => {
       const level = await levelService.createLevel('project-1', 'Test Level')

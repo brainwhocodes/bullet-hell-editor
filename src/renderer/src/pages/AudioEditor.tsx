@@ -1,7 +1,8 @@
 /**
  * Audio editor page.
  *
- * Main editor interface for creating and configuring audio assets.
+ * Main editor interface for creating and configuring audio assets,
+ * including playback controls, volume, and spatial audio settings.
  *
  * @module pages/AudioEditor
  */
@@ -13,25 +14,14 @@ import { AudioService } from '../services/AudioService'
 import { AudioList } from '../components/AudioList'
 import { EnhancedAudioPlayer } from '../components/EnhancedAudioPlayer'
 import { EnhancedAudioConfigPanel } from '../components/EnhancedAudioConfigPanel'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the AudioEditor component.
+ */
 export interface AudioEditorProps {
+  /** ID of the current project */
   projectId: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  crust: '#11111b',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -67,7 +57,7 @@ const styles: Record<string, CSSProperties> = {
   },
   headerSubtitle: {
     fontSize: '12px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '4px',
   },
   headerActions: {
@@ -118,7 +108,7 @@ const styles: Record<string, CSSProperties> = {
   metadataTitle: {
     fontSize: '12px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '8px',
   },
   metadataRow: {
@@ -129,7 +119,7 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '4px',
   },
   metadataLabel: {
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   tagsSection: {
     padding: '12px',
@@ -139,7 +129,7 @@ const styles: Record<string, CSSProperties> = {
   tagsTitle: {
     fontSize: '12px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '8px',
   },
   tagsList: {
@@ -186,12 +176,12 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyText: {
     fontSize: '16px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginBottom: '8px',
   },
   emptyHint: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
     opacity: 0.7,
   },
   presetModal: {
@@ -242,7 +232,7 @@ const styles: Record<string, CSSProperties> = {
   },
   presetCardDescription: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   presetCardCategory: {
     fontSize: '10px',
@@ -257,7 +247,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '4px 8px',
     backgroundColor: 'transparent',
     border: 'none',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '18px',
     cursor: 'pointer',
   },
@@ -272,11 +262,11 @@ const styles: Record<string, CSSProperties> = {
   },
   fileDropText: {
     fontSize: '12px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   fileDropHint: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     opacity: 0.7,
     marginTop: '4px',
   },

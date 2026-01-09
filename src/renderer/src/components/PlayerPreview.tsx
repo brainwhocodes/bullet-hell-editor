@@ -8,6 +8,7 @@
 
 import { useRef, useEffect, type CSSProperties } from 'react'
 import type { PlayerConfig } from '../types/player'
+import { colors } from '../theme/colors'
 
 export interface PlayerPreviewProps {
   config: PlayerConfig
@@ -17,18 +18,6 @@ export interface PlayerPreviewProps {
   showGrazeRadius?: boolean
   showWeaponStreams?: boolean
   animate?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  surface0: '#313244',
-  text: '#cdd6f4',
-  overlay: '#6c7086',
-  red: '#f38ba8',
-  green: '#a6e3a1',
-  blue: '#89b4fa',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -53,7 +42,7 @@ const styles: Record<string, CSSProperties> = {
     alignItems: 'center',
     gap: '6px',
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   legendDot: {
     width: '8px',

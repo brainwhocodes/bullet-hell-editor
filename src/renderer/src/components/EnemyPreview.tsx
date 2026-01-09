@@ -1,22 +1,11 @@
 import { useRef, useEffect, type CSSProperties } from 'react'
 import type { EnemyConfig, HitboxConfig } from '../types/enemy'
+import { colors } from '../theme/colors'
 
 export interface EnemyPreviewProps {
   enemy: EnemyConfig | null
   showHitbox?: boolean
   showGrid?: boolean
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
-  green: '#a6e3a1',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -62,7 +51,7 @@ const styles: Record<string, CSSProperties> = {
   },
   placeholderDescription: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
     maxWidth: '320px',
   },
   infoBar: {
@@ -85,7 +74,7 @@ const styles: Record<string, CSSProperties> = {
   },
   infoLabel: {
     fontSize: '11px',
-    color: colors.subtext,
+    color: colors.subtext0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },

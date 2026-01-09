@@ -271,11 +271,15 @@ export class EntityRuntime {
   createEnemy(spawn: SpawnEvent, config: Partial<EnemyEntity> = {}): EnemyEntity {
     const id = `enemy-${++this.entityIdCounter}`
 
+    // Default enemy movement: move down the screen at 50 pixels/second
+    const defaultSpeed = 50
+    const velocity = config.velocity ?? { x: 0, y: defaultSpeed }
+
     const enemy: EnemyEntity = {
       id,
       type: 'enemy',
       position: { ...spawn.position },
-      velocity: { x: 0, y: 0 },
+      velocity,
       rotation: 0,
       scale: 1,
       active: true,
@@ -519,6 +523,13 @@ export class EntityRuntime {
       this.entities.delete(id)
     }
 
+    // Also clean up any entities marked as inactive (from collisions, etc.)
+    for (const [id, entity] of this.entities) {
+      if (!entity.active && entity.type !== 'player') {
+        this.entities.delete(id)
+      }
+    }
+
     return result
   }
 
@@ -564,12 +575,27 @@ export class EntityRuntime {
     const playerPos = this.player.position
     const playerRadius = this.player.hitboxRadius
 
+    // Collect player bullets and enemies/bosses for collision checking
+    const playerBullets: BulletEntity[] = []
+    const enemies: (EnemyEntity | BossEntity)[] = []
+
     for (const [id, entity] of this.entities) {
       if (!entity.active || entity.id === 'player') continue
 
+      // Collect player bullets
+      if (entity.type === 'bullet' && entity.source === 'player') {
+        playerBullets.push(entity as BulletEntity)
+        continue
+      }
+
+      // Collect enemies and bosses
+      if (entity.type === 'enemy' || entity.type === 'boss') {
+        enemies.push(entity as EnemyEntity | BossEntity)
+      }
+
       const dist = this.distance(playerPos, entity.position)
 
-      // Bullet collision
+      // Enemy bullet vs player collision
       if (entity.type === 'bullet' && entity.source === 'enemy') {
         const bullet = entity as BulletEntity
 
@@ -613,6 +639,53 @@ export class EntityRuntime {
             distance: dist,
           })
           entity.active = false
+        }
+      }
+    }
+
+    // Check player bullets vs enemies/bosses
+    for (const bullet of playerBullets) {
+      if (!bullet.active) continue
+
+      for (const enemy of enemies) {
+        if (!enemy.active) continue
+
+        const dist = this.distance(bullet.position, enemy.position)
+
+        if (dist < bullet.hitboxRadius + enemy.hitboxRadius) {
+          collisions.push({
+            entityA: bullet as unknown as RuntimeEntity,
+            entityB: enemy,
+            type: 'bullet_enemy',
+            distance: dist,
+          })
+
+          // Deactivate the bullet
+          bullet.active = false
+
+          // Damage the enemy
+          enemy.health -= bullet.damage
+
+          // Emit damage event
+          this.eventBus?.emit('entity:damage', {
+            timestamp: Date.now(),
+            entityId: enemy.id,
+            entityType: enemy.type,
+            damage: bullet.damage,
+            position: enemy.position,
+            source: 'EntityRuntime',
+          })
+
+          // Check if enemy is destroyed
+          if (enemy.health <= 0) {
+            if (enemy.type === 'enemy') {
+              this.destroyEnemy(enemy.id)
+            } else if (enemy.type === 'boss') {
+              this.damageBoss(0) // Trigger phase check
+            }
+          }
+
+          break // Bullet can only hit one enemy
         }
       }
     }

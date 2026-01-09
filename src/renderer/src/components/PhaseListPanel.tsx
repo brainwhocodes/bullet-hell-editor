@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { BossPhaseConfig } from '../types/boss'
+import { colors } from '../theme/colors'
 
 export interface PhaseListPanelProps {
   phases: BossPhaseConfig[]
@@ -8,19 +9,6 @@ export interface PhaseListPanelProps {
   onPhaseAdd: () => void
   onPhaseRemove: (phaseId: string) => void
   onPhaseReorder: (fromIndex: number, toIndex: number) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  red: '#f38ba8',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -120,7 +108,7 @@ const styles: Record<string, CSSProperties> = {
     display: 'flex',
     gap: '12px',
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   phaseActions: {
     display: 'flex',
@@ -142,20 +130,20 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '14px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
   },
   moveButton: {
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   moveButtonDisabled: {
     opacity: 0.3,
     cursor: 'not-allowed',
   },
   deleteButton: {
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   deleteButtonHover: {
     backgroundColor: colors.red,
@@ -164,7 +152,7 @@ const styles: Record<string, CSSProperties> = {
   emptyState: {
     padding: '24px 16px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '13px',
   },
   healthThreshold: {

@@ -8,23 +8,12 @@
 
 import { useState, useRef, type CSSProperties, type MouseEvent } from 'react'
 import type { ColorStop } from '../types/vfx'
+import { colors } from '../theme/colors'
 
 export interface ColorGradientEditorProps {
   stops: ColorStop[]
   onChange: (stops: ColorStop[]) => void
   label?: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  red: '#f38ba8',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -36,7 +25,7 @@ const styles: Record<string, CSSProperties> = {
   label: {
     fontSize: '12px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   gradientBar: {
     position: 'relative',
@@ -115,7 +104,7 @@ const styles: Record<string, CSSProperties> = {
   },
   inputLabel: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginRight: '4px',
   },
   removeButton: {

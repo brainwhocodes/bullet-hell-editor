@@ -1,3 +1,12 @@
+/**
+ * Enemy Editor page.
+ *
+ * Main interface for creating and editing enemy configurations,
+ * including hitbox, patterns, movement, and visual settings.
+ *
+ * @module pages/EnemyEditor
+ */
+
 import { useState, useCallback, type CSSProperties } from 'react'
 import { EnemyList, type EnemyListItem } from '../components/EnemyList'
 import { EnemyPreview } from '../components/EnemyPreview'
@@ -7,21 +16,14 @@ import { PatternAssignmentPanel } from '../components/PatternAssignmentPanel'
 import { MovementConfigPanel } from '../components/MovementConfigPanel'
 import type { EnemyConfig, HitboxConfig, PatternAssignment, MovementConfig } from '../types/enemy'
 import { createDefaultEnemyConfig } from '../types/enemy'
+import { colors } from '../theme/colors'
 
-// Extended enemy type with full config
+/**
+ * Extended enemy type with full configuration data.
+ */
 interface EnemyWithConfig extends EnemyListItem {
+  /** Complete enemy configuration */
   config: EnemyConfig
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -63,7 +65,7 @@ const styles: Record<string, CSSProperties> = {
   nameLabel: {
     fontSize: '13px',
     fontWeight: 500,
-    color: colors.subtext,
+    color: colors.subtext0,
     flexShrink: 0,
   },
   nameInput: {
@@ -124,7 +126,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '10px 16px',
     border: 'none',
     backgroundColor: 'transparent',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     fontWeight: 500,
     cursor: 'pointer',
@@ -137,7 +139,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.mantle,
   },
   tabHover: {
-    color: colors.subtext,
+    color: colors.subtext0,
     backgroundColor: '#252536',
   },
   noSelection: {
@@ -156,7 +158,7 @@ const styles: Record<string, CSSProperties> = {
   },
   noSelectionText: {
     fontSize: '13px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
 }
 

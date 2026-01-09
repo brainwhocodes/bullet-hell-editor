@@ -1,3 +1,12 @@
+/**
+ * Level Editor page.
+ *
+ * Main interface for creating and editing game levels, including
+ * wave configuration, enemy spawning, and timeline integration.
+ *
+ * @module pages/LevelEditor
+ */
+
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import type { Level, LevelConfig, LevelWave, EnemySpawn } from '../types/level'
 import type { LevelListItem } from '../components/LevelList'
@@ -8,23 +17,20 @@ import { WaveListPanel } from '../components/WaveListPanel'
 import { WaveConfigPanel } from '../components/WaveConfigPanel'
 import { WaveSpawnPanel } from '../components/WaveSpawnPanel'
 import { SpawnPointPanel } from '../components/SpawnPointPanel'
+import { EmbeddedTimelineEditor } from '../components/EmbeddedTimelineEditor'
 import levelService from '../services/LevelService'
 import enemyService from '../services/EnemyService'
+import { TimelineService } from '../services/TimelineService'
 import type { SpawnPoint } from '../types/level'
+import type { Timeline } from '../types/timeline'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the LevelEditor component.
+ */
 export interface LevelEditorProps {
+  /** ID of the current project */
   projectId: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -59,7 +65,7 @@ const styles: Record<string, CSSProperties> = {
   },
   headerSubtitle: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginTop: '2px',
   },
   tabBar: {
@@ -74,7 +80,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '13px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -124,7 +130,7 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyDescription: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
     maxWidth: '400px',
     lineHeight: 1.6,
   },
@@ -138,7 +144,7 @@ const styles: Record<string, CSSProperties> = {
   },
 }
 
-type EditorTab = 'overview' | 'waves' | 'spawns' | 'background'
+type EditorTab = 'overview' | 'waves' | 'spawns' | 'background' | 'timeline'
 
 export function LevelEditor({ projectId }: LevelEditorProps) {
   const [levels, setLevels] = useState<Level[]>([])
@@ -148,18 +154,26 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
   const [activeTab, setActiveTab] = useState<EditorTab>('overview')
   const [hoveredTab, setHoveredTab] = useState<EditorTab | null>(null)
   const [availableEnemies, setAvailableEnemies] = useState<{ id: string; name: string }[]>([])
+  const [timelines, setTimelines] = useState<Timeline[]>([])
 
-  // Load levels and enemies on mount
+  // Load levels, enemies, and timelines on mount
   useEffect(() => {
     const loadData = async () => {
       const [loadedLevels, loadedEnemies] = await Promise.all([
         levelService.getLevels(projectId),
         enemyService.getEnemies(projectId),
       ])
+      const loadedTimelines = TimelineService.getAll(projectId)
       setLevels(loadedLevels)
       setAvailableEnemies(loadedEnemies.map((e) => ({ id: e.id, name: e.name })))
+      setTimelines(loadedTimelines)
     }
     loadData()
+  }, [projectId])
+
+  // Reload timelines when they might have changed
+  const reloadTimelines = useCallback(() => {
+    setTimelines(TimelineService.getAll(projectId))
   }, [projectId])
 
   // Convert Level[] to LevelListItem[]
@@ -371,10 +385,37 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
     [selectedLevel]
   )
 
+  // Handler to create and assign a new timeline to the level
+  const handleCreateTimeline = useCallback(async () => {
+    if (!selectedLevel) return
+
+    const newTimeline = TimelineService.create(projectId, `${selectedLevel.name} Timeline`)
+    await levelService.updateLevelConfig(selectedLevel.id, { timelineId: newTimeline.id })
+
+    // Reload data
+    const updatedLevel = await levelService.getLevel(selectedLevel.id)
+    if (updatedLevel) {
+      setSelectedLevel(updatedLevel)
+      setLevels((prev) => prev.map((l) => (l.id === updatedLevel.id ? updatedLevel : l)))
+    }
+    reloadTimelines()
+  }, [selectedLevel, projectId, reloadTimelines])
+
+  // Handler when timeline is modified in embedded editor
+  const handleTimelineChange = useCallback((timeline: Timeline) => {
+    reloadTimelines()
+  }, [reloadTimelines])
+
+  // Get the current level's timeline
+  const levelTimeline = selectedLevel?.config.timelineId
+    ? timelines.find((t) => t.id === selectedLevel.config.timelineId)
+    : null
+
   const tabs: { id: EditorTab; label: string }[] = [
     { id: 'overview', label: 'Overview' },
     { id: 'waves', label: 'Waves' },
     { id: 'spawns', label: 'Spawn Points' },
+    { id: 'timeline', label: 'Timeline' },
     { id: 'background', label: 'Background' },
   ]
 
@@ -432,22 +473,36 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
 
             {/* Content Area */}
             <div style={styles.contentArea}>
-              {/* Preview Section */}
-              <div style={styles.previewSection}>
-                <LevelPreview
-                  level={selectedLevel.config}
-                  selectedWaveIndex={selectedWaveIndex}
-                  showSpawnPoints={activeTab === 'spawns' || activeTab === 'overview'}
-                  onSpawnPointClick={handleSpawnPointClick}
-                />
-              </div>
+              {activeTab === 'timeline' ? (
+                /* Timeline takes full width */
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                  <EmbeddedTimelineEditor
+                    projectId={projectId}
+                    timelineId={selectedLevel.config.timelineId}
+                    levelName={selectedLevel.name}
+                    onCreateTimeline={handleCreateTimeline}
+                    onTimelineChange={handleTimelineChange}
+                  />
+                </div>
+              ) : (
+                <>
+                  {/* Preview Section */}
+                  <div style={styles.previewSection}>
+                    <LevelPreview
+                      level={selectedLevel.config}
+                      selectedWaveIndex={selectedWaveIndex}
+                      showSpawnPoints={activeTab === 'spawns' || activeTab === 'overview'}
+                      onSpawnPointClick={handleSpawnPointClick}
+                    />
+                  </div>
 
-              {/* Config Panel */}
-              <div style={styles.configSection}>
+                  {/* Config Panel */}
+                  <div style={styles.configSection}>
                 {activeTab === 'overview' && (
                   <LevelConfigPanel
                     level={selectedLevel.config}
                     onConfigChange={handleConfigChange}
+                    timelines={timelines}
                   />
                 )}
                 {activeTab === 'waves' && (
@@ -490,9 +545,12 @@ export function LevelEditor({ projectId }: LevelEditorProps) {
                   <LevelConfigPanel
                     level={selectedLevel.config}
                     onConfigChange={handleConfigChange}
+                    timelines={timelines}
                   />
                 )}
-              </div>
+                  </div>
+                </>
+              )}
             </div>
           </>
         ) : (

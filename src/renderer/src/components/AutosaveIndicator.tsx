@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { colors } from '../theme/colors';
 
 export type AutosaveStatus = 'saved' | 'saving' | 'unsaved' | 'error';
 
@@ -6,14 +7,6 @@ export interface AutosaveIndicatorProps {
   status: AutosaveStatus;
   lastSaveTime?: Date;
 }
-
-const colors = {
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  red: '#f38ba8',
-  text: '#cdd6f4',
-  subtleText: '#a6adc8',
-};
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -23,7 +16,7 @@ const styles: Record<string, CSSProperties> = {
     padding: '4px 8px',
     borderRadius: '4px',
     fontSize: '12px',
-    color: colors.subtleText,
+    color: colors.subtext0,
     cursor: 'default',
     position: 'relative',
   },
@@ -37,7 +30,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: colors.green,
   },
   savingIndicator: {
-    backgroundColor: colors.subtleText,
+    backgroundColor: colors.subtext0,
   },
   unsavedIndicator: {
     backgroundColor: colors.yellow,
@@ -48,7 +41,7 @@ const styles: Record<string, CSSProperties> = {
   spinner: {
     width: '10px',
     height: '10px',
-    border: `2px solid ${colors.subtleText}`,
+    border: `2px solid ${colors.subtext0}`,
     borderTopColor: 'transparent',
     borderRadius: '50%',
     animation: 'autosave-spin 0.8s linear infinite',

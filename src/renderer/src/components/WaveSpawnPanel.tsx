@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import type { EnemySpawn, SpawnPoint } from '../types/level'
+import { colors } from '../theme/colors'
 
 export interface WaveSpawnPanelProps {
   spawns: EnemySpawn[]
@@ -8,21 +9,6 @@ export interface WaveSpawnPanelProps {
   onSpawnAdd: () => void
   onSpawnRemove: (spawnId: string) => void
   onSpawnChange: (spawnId: string, updates: Partial<EnemySpawn>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -107,7 +93,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -123,7 +109,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },
@@ -161,7 +147,7 @@ const styles: Record<string, CSSProperties> = {
   emptyState: {
     padding: '24px 16px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
   },
   formationBadge: {
@@ -184,7 +170,7 @@ const formationOptions: { value: Formation; label: string }[] = [
 ]
 
 const formationColors: Record<Formation, string> = {
-  single: colors.overlay,
+  single: colors.overlay0,
   line: colors.blue,
   'v-shape': colors.mauve,
   circle: colors.yellow,

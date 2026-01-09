@@ -1,3 +1,12 @@
+/**
+ * Boss Editor page.
+ *
+ * Main interface for creating and editing boss configurations,
+ * including multi-phase setups, patterns, and health settings.
+ *
+ * @module pages/BossEditor
+ */
+
 import { useState, useEffect, useCallback, type CSSProperties } from 'react'
 import type { Boss, BossConfig, BossPhaseConfig } from '../types/boss'
 import type { PatternAssignment } from '../types/enemy'
@@ -10,20 +19,14 @@ import { PhaseConfigPanel } from '../components/PhaseConfigPanel'
 import { PhasePatternPanel } from '../components/PhasePatternPanel'
 import bossService from '../services/BossService'
 import patternService from '../services/PatternService'
+import { colors } from '../theme/colors'
 
+/**
+ * Props for the BossEditor component.
+ */
 export interface BossEditorProps {
+  /** ID of the current project */
   projectId: string
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  red: '#f38ba8',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -58,7 +61,7 @@ const styles: Record<string, CSSProperties> = {
   },
   headerSubtitle: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginTop: '2px',
   },
   contentArea: {
@@ -76,6 +79,8 @@ const styles: Record<string, CSSProperties> = {
   configSection: {
     width: '320px',
     flexShrink: 0,
+    height: '100%',
+    overflow: 'hidden',
   },
   tabBar: {
     display: 'flex',
@@ -89,7 +94,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '13px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -111,14 +116,14 @@ const styles: Record<string, CSSProperties> = {
   },
   phaseSelectorLabel: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   phaseButton: {
     padding: '6px 12px',
     backgroundColor: colors.surface0,
     border: 'none',
     borderRadius: '4px',
-    color: colors.subtext,
+    color: colors.subtext0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -149,7 +154,7 @@ const styles: Record<string, CSSProperties> = {
   },
   emptyDescription: {
     fontSize: '14px',
-    color: colors.subtext,
+    color: colors.subtext0,
     maxWidth: '400px',
     lineHeight: 1.6,
   },
@@ -159,6 +164,8 @@ const styles: Record<string, CSSProperties> = {
     gap: '16px',
     height: '100%',
     overflow: 'auto',
+    padding: '16px',
+    boxSizing: 'border-box',
   },
 }
 

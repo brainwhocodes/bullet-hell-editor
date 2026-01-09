@@ -17,6 +17,7 @@ import type {
   AutosaveInterval,
   Language,
 } from '../types/settings'
+import { colors } from '../theme/colors'
 
 export interface SettingsPanelProps {
   category: 'app' | 'editor' | 'audio' | 'preview'
@@ -28,21 +29,6 @@ export interface SettingsPanelProps {
   onEditorChange?: (updates: Partial<EditorSettings>) => void
   onAudioChange?: (updates: Partial<AudioSettings>) => void
   onPreviewChange?: (updates: Partial<PreviewSettings>) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  crust: '#11111b',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -70,11 +56,11 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '12px',
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   description: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '2px',
   },
   input: {

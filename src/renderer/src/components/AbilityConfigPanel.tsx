@@ -8,30 +8,13 @@
 
 import { useState, type CSSProperties } from 'react'
 import type { AbilityConfig, AbilityType } from '../types/player'
+import { colors } from '../theme/colors'
 
 export interface AbilityConfigPanelProps {
   abilities: AbilityConfig[]
   onAbilityAdd: () => void
   onAbilityUpdate: (abilityId: string, updates: Partial<AbilityConfig>) => void
   onAbilityRemove: (abilityId: string) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  red: '#f38ba8',
-  yellow: '#f9e2af',
-  mauve: '#cba6f7',
-  peach: '#fab387',
-  teal: '#94e2d5',
-  sky: '#89dceb',
 }
 
 const abilityTypeColors: Record<AbilityType, string> = {
@@ -132,7 +115,7 @@ const styles: Record<string, CSSProperties> = {
   },
   abilityType: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
   },
   stockBadge: {
     padding: '4px 10px',
@@ -140,10 +123,10 @@ const styles: Record<string, CSSProperties> = {
     fontSize: '11px',
     fontWeight: 500,
     backgroundColor: colors.surface0,
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   expandIcon: {
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     transition: 'transform 0.15s ease',
   },
@@ -161,7 +144,7 @@ const styles: Record<string, CSSProperties> = {
   sectionTitle: {
     fontSize: '11px',
     fontWeight: 600,
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },
@@ -172,7 +155,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },
@@ -223,7 +206,7 @@ const styles: Record<string, CSSProperties> = {
   },
   checkboxDescription: {
     fontSize: '10px',
-    color: colors.overlay,
+    color: colors.overlay0,
     marginTop: '2px',
   },
   typeSelector: {
@@ -269,7 +252,7 @@ const styles: Record<string, CSSProperties> = {
   emptyState: {
     padding: '40px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '13px',
     display: 'flex',
     flexDirection: 'column',
@@ -471,7 +454,7 @@ export function AbilityConfigPanel({
                           </div>
                         ))}
                       </div>
-                      <div style={{ fontSize: '10px', color: colors.overlay, marginTop: '4px' }}>
+                      <div style={{ fontSize: '10px', color: colors.overlay0, marginTop: '4px' }}>
                         {abilityTypeDescriptions[ability.type]}
                       </div>
                     </div>

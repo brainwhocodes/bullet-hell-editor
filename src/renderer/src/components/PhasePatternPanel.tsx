@@ -1,26 +1,12 @@
 import { useState, type CSSProperties } from 'react'
 import type { PatternAssignment } from '../types/enemy'
 import { createDefaultPatternAssignment } from '../types/enemy'
+import { colors } from '../theme/colors'
 
 export interface PhasePatternPanelProps {
   patterns: PatternAssignment[]
   availablePatterns: { id: string; name: string }[]
   onPatternsChange: (patterns: PatternAssignment[]) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  mantle: '#181825',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  overlay: '#6c7086',
-  red: '#f38ba8',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  blue: '#89b4fa',
-  mauve: '#cba6f7',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -73,7 +59,7 @@ const styles: Record<string, CSSProperties> = {
   emptyState: {
     padding: '24px 16px',
     textAlign: 'center',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '13px',
   },
   patternItem: {
@@ -111,7 +97,7 @@ const styles: Record<string, CSSProperties> = {
     backgroundColor: 'transparent',
     border: 'none',
     borderRadius: '4px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontSize: '12px',
     cursor: 'pointer',
     transition: 'all 0.15s ease',
@@ -127,7 +113,7 @@ const styles: Record<string, CSSProperties> = {
   },
   label: {
     fontSize: '11px',
-    color: colors.overlay,
+    color: colors.overlay0,
     textTransform: 'uppercase',
     letterSpacing: '0.3px',
   },

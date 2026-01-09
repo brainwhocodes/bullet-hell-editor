@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useRef, type CSSProperties } from 'react'
 import type { PreviewStats } from '../types/preview'
+import { colors, withOpacity } from '../theme/colors'
 
 /**
  * Props for the PerformanceOverlay component.
@@ -17,22 +18,11 @@ export interface PerformanceOverlayProps {
   showGraph?: boolean
 }
 
-const colors = {
-  background: 'rgba(17, 17, 27, 0.85)',
-  text: '#cdd6f4',
-  subtext: '#a6adc8',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
-  red: '#f38ba8',
-  blue: '#89b4fa',
-  surface: '#313244',
-}
-
 const styles: Record<string, CSSProperties> = {
   container: {
     position: 'absolute',
     padding: '10px 14px',
-    backgroundColor: colors.background,
+    backgroundColor: withOpacity(colors.crust, 0.85),
     borderRadius: '8px',
     fontFamily: 'monospace',
     fontSize: '11px',
@@ -44,11 +34,11 @@ const styles: Record<string, CSSProperties> = {
   title: {
     fontSize: '10px',
     fontWeight: 600,
-    color: colors.subtext,
+    color: colors.subtext0,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     marginBottom: '8px',
-    borderBottom: `1px solid ${colors.surface}`,
+    borderBottom: `1px solid ${colors.surface0}`,
     paddingBottom: '6px',
   },
   row: {
@@ -58,7 +48,7 @@ const styles: Record<string, CSSProperties> = {
     marginBottom: '4px',
   },
   label: {
-    color: colors.subtext,
+    color: colors.subtext0,
   },
   value: {
     fontWeight: 600,
@@ -67,16 +57,16 @@ const styles: Record<string, CSSProperties> = {
   graphContainer: {
     marginTop: '8px',
     paddingTop: '8px',
-    borderTop: `1px solid ${colors.surface}`,
+    borderTop: `1px solid ${colors.surface0}`,
   },
   graphLabel: {
     fontSize: '10px',
-    color: colors.subtext,
+    color: colors.subtext0,
     marginBottom: '4px',
   },
   graph: {
     height: '30px',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surface0,
     borderRadius: '4px',
     overflow: 'hidden',
     display: 'flex',

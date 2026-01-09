@@ -8,6 +8,7 @@
 
 import { useRef, useEffect, useState, type CSSProperties } from 'react'
 import type { AudioAsset } from '../types/audio'
+import { colors } from '../theme/colors'
 
 export interface AudioWaveformProps {
   audio: AudioAsset | null
@@ -17,17 +18,6 @@ export interface AudioWaveformProps {
   width?: number
   height?: number
   onSeek?: (time: number) => void
-}
-
-const colors = {
-  base: '#1e1e2e',
-  surface0: '#313244',
-  surface1: '#45475a',
-  text: '#cdd6f4',
-  overlay: '#6c7086',
-  blue: '#89b4fa',
-  green: '#a6e3a1',
-  yellow: '#f9e2af',
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -68,7 +58,7 @@ const styles: Record<string, CSSProperties> = {
     justifyContent: 'space-between',
     padding: '0 4px',
     fontSize: '9px',
-    color: colors.overlay,
+    color: colors.overlay0,
     fontFamily: 'monospace',
     pointerEvents: 'none',
   },
